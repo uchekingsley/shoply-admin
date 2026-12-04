@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Server, CheckCircle2, AlertCircle, LogOut, ShieldPlus, Users } from 'lucide-react';
-import { adminApi, getApiBaseUrl, setApiBaseUrl } from '../lib/api';
+import { adminApi } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 export function SettingsPage() {
   const { user, demoMode, logout } = useAuth();
   const queryClient = useQueryClient();
 
-  const [apiUrl, setApiUrl] = useState(() => getApiBaseUrl());
   const [healthResult, setHealthResult] = useState<{
     ok: boolean;
     message: string;
@@ -45,17 +44,10 @@ export function SettingsPage() {
     },
   });
 
-  const handleSaveApi = (e: React.FormEvent) => {
-    e.preventDefault();
-    setApiBaseUrl(apiUrl);
-    setHealthResult({ ok: true, message: 'API URL saved to browser storage.' });
-  };
-
   const handleCheckHealth = async () => {
     setChecking(true);
     setHealthResult(null);
     try {
-      setApiBaseUrl(apiUrl);
       const res = await adminApi.checkHealth();
       setHealthResult({
         ok: true,
@@ -190,36 +182,19 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* Backend API Connection */}
-      <form
-        onSubmit={handleSaveApi}
-        className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-4"
-      >
-        <h2 className="text-base font-bold flex items-center gap-2">
-          <Server className="w-4 h-4 text-[#5d8a14]" />
-          <span>Backend API Connection</span>
-        </h2>
+      {/* Backend API Health */}
+      <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold flex items-center gap-2">
+              <Server className="w-4 h-4 text-[#5d8a14]" />
+              <span>Backend API Status</span>
+            </h2>
+            <p className="text-xs text-black/55 mt-0.5">
+              Locked to your production Shoply API endpoint.
+            </p>
+          </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-black/70 mb-1.5">
-            API Base URL
-          </label>
-          <input
-            type="url"
-            value={apiUrl}
-            onChange={(e) => setApiUrl(e.target.value)}
-            placeholder="https://shoply-api.onrender.com/api"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm font-mono outline-none focus:border-[#94C83D]"
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="submit"
-            className="px-4 py-2.5 rounded-xl bg-[#94C83D] text-[#141414] text-xs font-semibold hover:bg-[#7BB026]"
-          >
-            Save API URL
-          </button>
           <button
             type="button"
             onClick={handleCheckHealth}
@@ -246,7 +221,7 @@ export function SettingsPage() {
             <span>{healthResult.message}</span>
           </div>
         )}
-      </form>
+      </div>
 
       {/* Active Session */}
       <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -22,24 +22,11 @@ const STORAGE_KEYS = {
   token: 'shoply_admin_token',
   user: 'shoply_admin_user',
   demo: 'shoply_admin_demo',
-  apiUrl: 'shoply_admin_api_url',
 };
 
 export function getApiBaseUrl(): string {
-  const custom = localStorage.getItem(STORAGE_KEYS.apiUrl);
-  if (custom && custom.trim()) {
-    return custom.trim().replace(/\/+$/, '');
-  }
   const envUrl = import.meta.env.VITE_API_URL as string | undefined;
-  return (envUrl || 'http://localhost:5000/api').replace(/\/+$/, '');
-}
-
-export function setApiBaseUrl(url: string): void {
-  if (!url.trim()) {
-    localStorage.removeItem(STORAGE_KEYS.apiUrl);
-  } else {
-    localStorage.setItem(STORAGE_KEYS.apiUrl, url.trim().replace(/\/+$/, ''));
-  }
+  return (envUrl || 'https://shoply-api-7wre.onrender.com/api').replace(/\/+$/, '');
 }
 
 export function isDemoMode(): boolean {

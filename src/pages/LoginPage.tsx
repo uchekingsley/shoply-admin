@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Mail, Sparkles, Server, ArrowRight } from 'lucide-react';
+import { Lock, Mail, Sparkles, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getApiBaseUrl, setApiBaseUrl } from '../lib/api';
 
 export function LoginPage() {
   const { login, enterDemoMode } = useAuth();
@@ -10,8 +9,6 @@ export function LoginPage() {
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [apiUrl, setApiUrl] = useState(() => getApiBaseUrl());
-  const [showApiConfig, setShowApiConfig] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,7 +17,6 @@ export function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      setApiBaseUrl(apiUrl);
       await login(identifier.trim(), password);
       navigate('/');
     } catch (err) {
@@ -94,32 +90,6 @@ export function LoginPage() {
             </div>
           </div>
 
-          <div>
-            <button
-              type="button"
-              onClick={() => setShowApiConfig((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-black/60 hover:text-black"
-            >
-              <Server className="w-3.5 h-3.5" />
-              <span>{showApiConfig ? 'Hide' : 'Configure'} Backend API URL</span>
-            </button>
-
-            {showApiConfig && (
-              <div className="mt-2">
-                <input
-                  type="url"
-                  value={apiUrl}
-                  onChange={(e) => setApiUrl(e.target.value)}
-                  placeholder="https://shoply-api.onrender.com/api"
-                  className="w-full px-3.5 py-2 rounded-xl border border-black/15 text-xs font-mono focus:outline-none focus:border-[#94C83D]"
-                />
-                <p className="mt-1 text-[11px] text-black/50">
-                  Saved in your browser for local or Render API testing.
-                </p>
-              </div>
-            )}
-          </div>
-
           <button
             type="submit"
             disabled={loading}
@@ -151,4 +121,3 @@ export function LoginPage() {
     </div>
   );
 }
-
