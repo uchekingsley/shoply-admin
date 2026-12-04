@@ -14,7 +14,8 @@ export function SettingsPage() {
   } | null>(null);
   const [checking, setChecking] = useState(false);
 
-  const [staffName, setStaffName] = useState('');
+  const [staffFirstName, setStaffFirstName] = useState('');
+  const [staffLastName, setStaffLastName] = useState('');
   const [staffEmail, setStaffEmail] = useState('');
   const [staffPassword, setStaffPassword] = useState('');
   const [staffNotice, setStaffNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -28,7 +29,8 @@ export function SettingsPage() {
     mutationFn: adminApi.createStaff,
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['staff'] });
-      setStaffName('');
+      setStaffFirstName('');
+      setStaffLastName('');
       setStaffEmail('');
       setStaffPassword('');
       setStaffNotice({
@@ -67,7 +69,8 @@ export function SettingsPage() {
     e.preventDefault();
     setStaffNotice(null);
     createStaffMutation.mutate({
-      fullName: staffName.trim(),
+      firstName: staffFirstName.trim(),
+      lastName: staffLastName.trim(),
       email: staffEmail.trim(),
       password: staffPassword,
     });
@@ -97,18 +100,34 @@ export function SettingsPage() {
             <code className="font-mono bg-[#F4F5F2] px-1 rounded">POST /api/admin/staff</code>.
           </p>
 
-          <div>
-            <label className="block text-xs font-semibold text-black/70 mb-1.5">
-              Full Name *
-            </label>
-            <input
-              type="text"
-              required
-              value={staffName}
-              onChange={(e) => setStaffName(e.target.value)}
-              placeholder="Emeka Nwankwo"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-black/70 mb-1.5">
+                First Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={staffFirstName}
+                onChange={(e) => setStaffFirstName(e.target.value)}
+                placeholder="Emeka"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-black/70 mb-1.5">
+                Last Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={staffLastName}
+                onChange={(e) => setStaffLastName(e.target.value)}
+                placeholder="Nwankwo"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              />
+            </div>
           </div>
 
           <div>

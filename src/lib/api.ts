@@ -350,14 +350,15 @@ export const adminApi = {
   },
 
   async createStaff(payload: {
-    fullName: string;
+    firstName: string;
+    lastName: string;
     email: string;
     password: string;
   }): Promise<Customer> {
     if (isDemoMode()) {
       const created: Customer = {
         id: `usr-admin-${Math.random().toString(36).slice(2, 7)}`,
-        fullName: payload.fullName.trim(),
+        fullName: `${payload.firstName.trim()} ${payload.lastName.trim()}`.trim(),
         email: payload.email.trim().toLowerCase(),
         phoneNumber: null,
         role: 'admin',
