@@ -1,0 +1,246 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Bell, MapPin, CreditCard, User, ExternalLink } from 'lucide-react';
+import { adminApi, formatNaira } from '../lib/api';
+import type { OrderStatus } from '../types/admin';
+import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge';
+
+const ORDER_STATUSES: OrderStatus[] = [
+  'Processing',
+  'Shipped',
+  'In Transit',
+  'Delivered',
+  'Cancelled',
+];
+
+export function OrderDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const ordersQuery = useQuery({
+    queryKey: ['orders'],
+    queryFn: adminApi.listOrders,
+  });
+
+  const order = (ordersQuery.data || []).find((o) => o.id === id);
+  const [selectedStatus, setSelectedStatus] = useState<OrderStatus | ''>('');
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const statusMutation = useMutation({
+    mutationFn: (status: OrderStatus) => adminApi.updateOrderStatus(id!, status),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      setFeedback(`Order ${updated.id} updated to "${updated.status}" and customer notified.`);
+      setTimeout(() => setFeedback(null), 5000);
+    },
+  });
+
+  if (ordersQuery.isLoading) {
+    return <div className="p-8 text-sm text-black/60">Loading order details...</div>;
+  }
+
+  if (!order) {
+    return (
+      <div className="bg-white rounded-2xl p-8 border border-black/5 text-center space-y-4">
+        <p className="font-bold text-lg">Order "{id}" not found</p>
+        <button
+          type="button"
+          onClick={() => navigate('/orders')}
+          className="px-4 py-2 rounded-xl bg-[#141414] text-white text-xs font-semibold"
+        >
+          Back to Orders
+        </button>
+      </div>
+    );
+  }
+
+  const currentStatus = (selectedStatus || order.status) as OrderStatus;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/orders')}
+            className="p-2.5 rounded-xl bg-white border border-black/10 hover:bg-black/5 transition-colors"
+            aria-label="Back to Orders"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight">{order.id}</h1>
+              <OrderStatusBadge status={order.status} />
+            </div>
+            <p className="text-xs text-black/55 mt-0.5">
+              Placed {new Date(order.createdAt).toLocaleString()} • {order.courierHub}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            value={currentStatus}
+            onChange={(e) => setSelectedStatus(e.target.value as OrderStatus)}
+            className="px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-xs font-semibold outline-none focus:border-[#94C83D]"
+          >
+            {ORDER_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={() => statusMutation.mutate(currentStatus)}
+            disabled={statusMutation.isPending}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#94C83D] text-[#141414] hover:bg-[#7BB026] disabled:opacity-50 transition-colors"
+          >
+            <Bell className="w-4 h-4" />
+            <span>
+              {statusMutation.isPending ? 'Updating...' : 'Update & Notify Customer'}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {feedback && (
+        <div className="p-3.5 rounded-xl bg-[#94C83D]/20 border border-[#94C83D] text-sm font-semibold">
+          {feedback}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Itemized Order Table */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-black/5">
+            <h2 className="text-base font-bold">Order Items</h2>
+          </div>
+
+          <div className="divide-y divide-black/5">
+            {order.items.map((item, idx) => (
+              <button
+                key={`${item.productId}-${idx}`}
+                type="button"
+                onClick={() => navigate(`/products/${item.productId}`)}
+                className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F4F5F2]/60 transition-colors"
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.productName}
+                      className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F2] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-[#F4F5F2] shrink-0" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm truncate flex items-center gap-1.5">
+                      <span>{item.productName}</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-black/35 shrink-0" />
+                    </p>
+                    <p className="text-xs text-black/50">
+                      {item.variationName || 'Standard'} • Qty {item.quantity} × {formatNaira(item.unitPrice)}
+                    </p>
+                  </div>
+                </div>
+                <p className="font-bold text-sm shrink-0">{formatNaira(item.subtotal)}</p>
+              </button>
+            ))}
+          </div>
+
+          <div className="bg-[#F4F5F2] px-6 py-4 space-y-1.5 text-xs">
+            <div className="flex justify-between text-black/65">
+              <span>Subtotal</span>
+              <span>{formatNaira(order.subtotal)}</span>
+            </div>
+            {order.discount > 0 && (
+              <div className="flex justify-between text-emerald-700 font-medium">
+                <span>Promo ({order.promoCode})</span>
+                <span>-{formatNaira(order.discount)}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-black/65">
+              <span>Delivery Fee</span>
+              <span>{formatNaira(order.deliveryFee)}</span>
+            </div>
+            <div className="flex justify-between text-base font-extrabold pt-2 border-t border-black/10">
+              <span>Total</span>
+              <span>{formatNaira(order.total)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Customer + Payment Cards */}
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold flex items-center gap-2">
+                <User className="w-4 h-4 text-[#5d8a14]" />
+                <span>Customer &amp; Delivery</span>
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(`/customers?q=${encodeURIComponent(order.deliveryAddress.fullName)}`)
+                }
+                className="text-xs font-semibold text-[#5d8a14] hover:underline"
+              >
+                Profile →
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs text-black/75">
+              <p className="text-sm font-bold text-[#141414]">
+                {order.deliveryAddress.fullName}
+              </p>
+              <p>{order.deliveryAddress.phoneNumber}</p>
+              <div className="flex items-start gap-2 pt-2 border-t border-black/5">
+                <MapPin className="w-4 h-4 text-black/40 shrink-0 mt-0.5" />
+                <div>
+                  <p>{order.deliveryAddress.streetAddress}</p>
+                  <p>
+                    {order.deliveryAddress.cityOrLga}, {order.deliveryAddress.state}
+                  </p>
+                  {order.deliveryAddress.landmark && (
+                    <p className="text-black/50 mt-0.5">
+                      Landmark: {order.deliveryAddress.landmark}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-[#5d8a14]" />
+                <span>Payment</span>
+              </h2>
+              <PaymentStatusBadge status={order.paymentStatus} />
+            </div>
+            <p className="text-xs text-black/70">{order.paymentLabel}</p>
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/payments?q=${encodeURIComponent(order.paymentReference || order.id)}`)
+              }
+              className="w-full text-left px-3 py-2 rounded-xl bg-[#F4F5F2] hover:bg-black/5 text-xs font-mono transition-colors flex items-center justify-between"
+            >
+              <span>Ref: {order.paymentReference || 'Pending'}</span>
+              <ExternalLink className="w-3.5 h-3.5 text-black/40" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+

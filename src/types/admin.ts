@@ -1,0 +1,137 @@
+export type OrderStatus =
+  | 'Processing'
+  | 'Shipped'
+  | 'In Transit'
+  | 'Delivered'
+  | 'Cancelled';
+
+export type PaymentStatus = 'pending' | 'paid' | 'failed';
+
+export interface DeliveryAddress {
+  id?: string;
+  fullName: string;
+  phoneNumber: string;
+  state: string;
+  cityOrLga: string;
+  streetAddress: string;
+  buildingDetails?: string | null;
+  landmark?: string | null;
+  isDefault?: boolean;
+}
+
+export interface OrderItem {
+  productId: string;
+  productName: string;
+  variationName?: string | null;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+  image?: string | null;
+}
+
+export interface Order {
+  id: string;
+  createdAt: string;
+  status: OrderStatus;
+  timelineStep: number;
+  estimatedDelivery: string;
+  courierHub: string;
+  riderInfo?: string | null;
+  paymentMethod: string;
+  paymentLabel: string;
+  paymentStatus: PaymentStatus;
+  paymentReference?: string | null;
+  deliveryAddress: DeliveryAddress;
+  items: OrderItem[];
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  total: number;
+  promoCode?: string | null;
+}
+
+export interface ProductVariation {
+  id: string;
+  sku: string;
+  name: string;
+  attributes: Record<string, string>;
+  price: number;
+  originalPrice?: number | null;
+  stock: number;
+  isAvailable: boolean;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  categoryId: string;
+  categoryName?: string | null;
+  images: string[];
+  price: number;
+  originalPrice?: number | null;
+  discountPercentage?: number | null;
+  rating: number;
+  reviewCount: number;
+  stockStatus: string;
+  lowStockThreshold?: number | null;
+  variationOptions?: Record<string, string[]> | null;
+  variations: ProductVariation[];
+  specifications?: Record<string, string> | null;
+  deliveryInfo?: Record<string, string> | null;
+  isFlashDeal: boolean;
+  isBestSeller: boolean;
+  isRecommended: boolean;
+  brand?: string | null;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  iconName?: string | null;
+  image?: string | null;
+  description?: string | null;
+}
+
+export interface Customer {
+  id: string;
+  fullName: string;
+  email?: string | null;
+  phoneNumber?: string | null;
+  role: string;
+  isGuest: boolean;
+  addresses: DeliveryAddress[];
+  defaultAddressId?: string | null;
+}
+
+export interface PromoCode {
+  code: string;
+  discountType: 'percent' | 'fixed';
+  discountValue: number;
+  minSubtotal: number;
+  maxUses?: number | null;
+  usesCount: number;
+  expiresAt?: string | null;
+  isActive: boolean;
+}
+
+export interface AnalyticsSummary {
+  totalRevenue: number;
+  totalOrders: number;
+  ordersByStatus: Record<string, number>;
+  lowStockCount: number;
+}
+
+export interface Banner {
+  id: string;
+  title: string;
+  subtitle?: string | null;
+  badge?: string | null;
+  imageUrl: string;
+  targetRoute: string;
+  isActive: boolean;
+  sortOrder: number;
+}
+

@@ -1,0 +1,460 @@
+import type {
+  AnalyticsSummary,
+  Banner,
+  Category,
+  Customer,
+  Order,
+  OrderStatus,
+  Product,
+  PromoCode,
+} from '../types/admin';
+import {
+  DEMO_ADMIN_USER,
+  DEMO_BANNERS,
+  DEMO_CATEGORIES,
+  DEMO_CUSTOMERS,
+  DEMO_ORDERS,
+  DEMO_PRODUCTS,
+  DEMO_PROMOS,
+} from './demoData';
+
+const STORAGE_KEYS = {
+  token: 'shoply_admin_token',
+  user: 'shoply_admin_user',
+  demo: 'shoply_admin_demo',
+  apiUrl: 'shoply_admin_api_url',
+};
+
+export function getApiBaseUrl(): string {
+  const custom = localStorage.getItem(STORAGE_KEYS.apiUrl);
+  if (custom && custom.trim()) {
+    return custom.trim().replace(/\/+$/, '');
+  }
+  const envUrl = import.meta.env.VITE_API_URL as string | undefined;
+  return (envUrl || 'http://localhost:5000/api').replace(/\/+$/, '');
+}
+
+export function setApiBaseUrl(url: string): void {
+  if (!url.trim()) {
+    localStorage.removeItem(STORAGE_KEYS.apiUrl);
+  } else {
+    localStorage.setItem(STORAGE_KEYS.apiUrl, url.trim().replace(/\/+$/, ''));
+  }
+}
+
+export function isDemoMode(): boolean {
+  return localStorage.getItem(STORAGE_KEYS.demo) === 'true';
+}
+
+export function formatNaira(amount: number): string {
+  return `₦${Number(amount || 0).toLocaleString('en-NG')}`;
+}
+
+// Mutable in-memory demo store for interactive preview without a live backend
+const demoStore = {
+  orders: structuredClone(DEMO_ORDERS),
+  products: structuredClone(DEMO_PRODUCTS),
+  categories: structuredClone(DEMO_CATEGORIES),
+  customers: structuredClone(DEMO_CUSTOMERS),
+  promos: structuredClone(DEMO_PROMOS),
+  staff: [structuredClone(DEMO_ADMIN_USER)],
+  banners: structuredClone(DEMO_BANNERS),
+};
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = localStorage.getItem(STORAGE_KEYS.token);
+  const headers = new Headers(options.headers || {});
+  if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
+    ...options,
+    headers,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data as T;
+}
+
+export const adminApi = {
+  async login(identifier: string, password: string): Promise<{ accessToken: string; user: Customer }> {
+    const data = await request<{ accessToken: string; user: Customer }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
+    });
+    if (data.user.role !== 'admin') {
+      throw new Error('This account does not have admin privileges (role must be "admin").');
+    }
+    return data;
+  },
+
+  async checkHealth(): Promise<{ status: string; database?: string }> {
+    return request('/health');
+  },
+
+  async getAnalytics(): Promise<AnalyticsSummary> {
+    if (isDemoMode()) {
+      const ordersByStatus: Record<string, number> = {};
+      let totalRevenue = 0;
+      for (const o of demoStore.orders) {
+        ordersByStatus[o.status] = (ordersByStatus[o.status] || 0) + 1;
+        if (o.paymentStatus === 'paid') totalRevenue += o.total;
+      }
+      const lowStockCount = demoStore.products
+        .flatMap((p) => p.variations)
+        .filter((v) => v.stock <= 5).length;
+      return {
+        totalRevenue,
+        totalOrders: demoStore.orders.length,
+        ordersByStatus,
+        lowStockCount,
+      };
+    }
+    return request<AnalyticsSummary>('/admin/analytics');
+  },
+
+  async listOrders(): Promise<Order[]> {
+    if (isDemoMode()) return structuredClone(demoStore.orders);
+    const data = await request<{ orders: Order[] }>('/admin/orders');
+    return data.orders;
+  },
+
+  async updateOrderStatus(orderId: string, status: OrderStatus): Promise<Order> {
+    if (isDemoMode()) {
+      const idx = demoStore.orders.findIndex((o) => o.id === orderId);
+      if (idx === -1) throw new Error('Order not found');
+      const stepMap: Record<OrderStatus, number> = {
+        Processing: 1,
+        Shipped: 2,
+        'In Transit': 3,
+        Delivered: 4,
+        Cancelled: 1,
+      };
+      demoStore.orders[idx] = {
+        ...demoStore.orders[idx],
+        status,
+        timelineStep: stepMap[status],
+      };
+      return structuredClone(demoStore.orders[idx]);
+    }
+    const data = await request<{ order: Order }>(`/admin/orders/${orderId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
+    return data.order;
+  },
+
+  async expireStaleOrders(): Promise<{ expiredCount: number }> {
+    if (isDemoMode()) {
+      let count = 0;
+      demoStore.orders = demoStore.orders.map((o) => {
+        if (o.paymentStatus === 'pending' && o.status === 'Processing') {
+          count += 1;
+          return { ...o, status: 'Cancelled' as OrderStatus };
+        }
+        return o;
+      });
+      return { expiredCount: count };
+    }
+    return request<{ expiredCount: number }>('/admin/orders/expire-stale', {
+      method: 'POST',
+    });
+  },
+
+  async listProducts(): Promise<Product[]> {
+    if (isDemoMode()) return structuredClone(demoStore.products);
+    const data = await request<{ products: Product[] }>('/products?limit=100');
+    return data.products;
+  },
+
+  async getProduct(id: string): Promise<Product> {
+    if (isDemoMode()) {
+      const found = demoStore.products.find((p) => p.id === id);
+      if (!found) throw new Error('Product not found');
+      return structuredClone(found);
+    }
+    const data = await request<{ product: Product }>(`/products/${id}`);
+    return data.product;
+  },
+
+  async createProduct(payload: {
+    name: string;
+    categoryId: string;
+    price: number;
+    originalPrice?: number | null;
+    description: string;
+    images: string[];
+    brand?: string;
+  }): Promise<Product> {
+    if (isDemoMode()) {
+      const cat = demoStore.categories.find((c) => c.id === payload.categoryId);
+      const created: Product = {
+        id: `prod-${Math.random().toString(36).slice(2, 8)}`,
+        name: payload.name,
+        slug: payload.name.toLowerCase().replace(/\s+/g, '-'),
+        categoryId: payload.categoryId,
+        categoryName: cat?.name || null,
+        price: payload.price,
+        originalPrice: payload.originalPrice ?? null,
+        discountPercentage: null,
+        description: payload.description,
+        images: payload.images,
+        brand: payload.brand || null,
+        rating: 5.0,
+        reviewCount: 0,
+        stockStatus: 'in_stock',
+        lowStockThreshold: 5,
+        isFlashDeal: false,
+        isBestSeller: false,
+        isRecommended: true,
+        variations: [],
+      };
+      demoStore.products.unshift(created);
+      return structuredClone(created);
+    }
+    const data = await request<{ product: Product }>('/admin/products', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data.product;
+  },
+
+  async updateProduct(
+    productId: string,
+    payload: Partial<{
+      name: string;
+      price: number;
+      originalPrice: number | null;
+      description: string;
+      images: string[];
+      brand: string;
+    }>
+  ): Promise<Product> {
+    if (isDemoMode()) {
+      const idx = demoStore.products.findIndex((p) => p.id === productId);
+      if (idx === -1) throw new Error('Product not found');
+      demoStore.products[idx] = { ...demoStore.products[idx], ...payload };
+      return structuredClone(demoStore.products[idx]);
+    }
+    const data = await request<{ product: Product }>(`/admin/products/${productId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    return data.product;
+  },
+
+  async deleteProduct(productId: string): Promise<void> {
+    if (isDemoMode()) {
+      demoStore.products = demoStore.products.filter((p) => p.id !== productId);
+      return;
+    }
+    await request(`/admin/products/${productId}`, { method: 'DELETE' });
+  },
+
+  async updateVariationStock(productId: string, variationId: string, stock: number): Promise<void> {
+    if (isDemoMode()) {
+      const prod = demoStore.products.find((p) => p.id === productId);
+      if (prod) {
+        prod.variations = prod.variations.map((v) =>
+          v.id === variationId ? { ...v, stock, isAvailable: stock > 0 } : v
+        );
+      }
+      return;
+    }
+    await request(`/admin/products/${productId}/stock`, {
+      method: 'PATCH',
+      body: JSON.stringify({ variationId, stock }),
+    });
+  },
+
+  async presignUpload(filename: string, contentType: string): Promise<{ uploadUrl: string; publicUrl: string }> {
+    if (isDemoMode()) {
+      return {
+        uploadUrl: '',
+        publicUrl: `https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80&file=${encodeURIComponent(filename)}`,
+      };
+    }
+    return request<{ uploadUrl: string; publicUrl: string }>('/admin/uploads/presign', {
+      method: 'POST',
+      body: JSON.stringify({ filename, contentType }),
+    });
+  },
+
+  async listCategories(): Promise<Category[]> {
+    if (isDemoMode()) return structuredClone(demoStore.categories);
+    const data = await request<{ categories: Category[] }>('/admin/categories');
+    return data.categories;
+  },
+
+  async createCategory(payload: { name: string; slug?: string; iconName?: string; image?: string }): Promise<Category> {
+    if (isDemoMode()) {
+      const cat: Category = {
+        id: `cat-${Math.random().toString(36).slice(2, 7)}`,
+        name: payload.name,
+        slug: payload.slug || payload.name.toLowerCase().replace(/\s+/g, '-'),
+        iconName: payload.iconName || 'tag',
+        image: payload.image || null,
+      };
+      demoStore.categories.push(cat);
+      return structuredClone(cat);
+    }
+    const data = await request<{ category: Category }>('/admin/categories', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data.category;
+  },
+
+  async listCustomers(): Promise<Customer[]> {
+    if (isDemoMode()) return structuredClone(demoStore.customers);
+    const data = await request<{ customers: Customer[] }>('/admin/customers');
+    return data.customers;
+  },
+
+  async listPromos(): Promise<PromoCode[]> {
+    if (isDemoMode()) return structuredClone(demoStore.promos);
+    const data = await request<{ promos: PromoCode[] }>('/admin/promos');
+    return data.promos;
+  },
+
+  async savePromo(payload: {
+    code: string;
+    discountType: 'percent' | 'fixed';
+    discountValue: number;
+    minSubtotal: number;
+    maxUses?: number | null;
+    isActive: boolean;
+  }): Promise<PromoCode> {
+    if (isDemoMode()) {
+      const code = payload.code.trim().toUpperCase();
+      const idx = demoStore.promos.findIndex((p) => p.code === code);
+      const promo: PromoCode = {
+        code,
+        discountType: payload.discountType,
+        discountValue: payload.discountValue,
+        minSubtotal: payload.minSubtotal,
+        maxUses: payload.maxUses ?? null,
+        usesCount: idx >= 0 ? demoStore.promos[idx].usesCount : 0,
+        expiresAt: null,
+        isActive: payload.isActive,
+      };
+      if (idx >= 0) demoStore.promos[idx] = promo;
+      else demoStore.promos.unshift(promo);
+      return structuredClone(promo);
+    }
+    const data = await request<{ promo: PromoCode }>('/admin/promos', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data.promo;
+  },
+
+  async listStaff(): Promise<Customer[]> {
+    if (isDemoMode()) return structuredClone(demoStore.staff);
+    const data = await request<{ staff: Customer[] }>('/admin/staff');
+    return data.staff;
+  },
+
+  async createStaff(payload: {
+    fullName: string;
+    email: string;
+    password: string;
+  }): Promise<Customer> {
+    if (isDemoMode()) {
+      const created: Customer = {
+        id: `usr-admin-${Math.random().toString(36).slice(2, 7)}`,
+        fullName: payload.fullName.trim(),
+        email: payload.email.trim().toLowerCase(),
+        phoneNumber: null,
+        role: 'admin',
+        isGuest: false,
+        addresses: [],
+      };
+      demoStore.staff.unshift(created);
+      return structuredClone(created);
+    }
+    const data = await request<{ admin: Customer }>('/admin/staff', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data.admin;
+  },
+
+  async listBanners(): Promise<Banner[]> {
+    if (isDemoMode()) return structuredClone(demoStore.banners);
+    const data = await request<{ banners: Banner[] }>('/admin/banners');
+    return data.banners;
+  },
+
+  async createBanner(payload: {
+    title: string;
+    subtitle?: string;
+    badge?: string;
+    imageUrl: string;
+    targetRoute: string;
+    sortOrder?: number;
+  }): Promise<Banner> {
+    if (isDemoMode()) {
+      const created: Banner = {
+        id: `ban-${Math.random().toString(36).slice(2, 8)}`,
+        title: payload.title,
+        subtitle: payload.subtitle || null,
+        badge: payload.badge || null,
+        imageUrl: payload.imageUrl,
+        targetRoute: payload.targetRoute || '/products',
+        isActive: true,
+        sortOrder: payload.sortOrder ?? demoStore.banners.length + 1,
+      };
+      demoStore.banners.push(created);
+      return structuredClone(created);
+    }
+    const data = await request<{ banner: Banner }>('/admin/banners', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return data.banner;
+  },
+
+  async updateBanner(
+    bannerId: string,
+    payload: Partial<{
+      title: string;
+      subtitle: string;
+      badge: string;
+      imageUrl: string;
+      targetRoute: string;
+      isActive: boolean;
+      sortOrder: number;
+    }>
+  ): Promise<Banner> {
+    if (isDemoMode()) {
+      const idx = demoStore.banners.findIndex((b) => b.id === bannerId);
+      if (idx === -1) throw new Error('Banner not found');
+      demoStore.banners[idx] = { ...demoStore.banners[idx], ...payload };
+      return structuredClone(demoStore.banners[idx]);
+    }
+    const data = await request<{ banner: Banner }>(`/admin/banners/${bannerId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    return data.banner;
+  },
+
+  async deleteBanner(bannerId: string): Promise<void> {
+    if (isDemoMode()) {
+      demoStore.banners = demoStore.banners.filter((b) => b.id !== bannerId);
+      return;
+    }
+    await request(`/admin/banners/${bannerId}`, { method: 'DELETE' });
+  },
+};
+
+export { STORAGE_KEYS };
+
