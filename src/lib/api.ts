@@ -3,10 +3,13 @@ import type {
   Banner,
   Category,
   Customer,
+  DeliveryAssignment,
   Order,
   OrderStatus,
   Product,
   PromoCode,
+  RiderProfile,
+  RiderVerificationStatus,
 } from '../types/admin';
 import {
   DEMO_ADMIN_USER,
@@ -16,6 +19,7 @@ import {
   DEMO_ORDERS,
   DEMO_PRODUCTS,
   DEMO_PROMOS,
+  DEMO_RIDERS,
 } from './demoData';
 
 const STORAGE_KEYS = {
@@ -46,6 +50,7 @@ const demoStore = {
   promos: structuredClone(DEMO_PROMOS),
   staff: [structuredClone(DEMO_ADMIN_USER)],
   banners: structuredClone(DEMO_BANNERS),
+  riders: structuredClone(DEMO_RIDERS),
 };
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -441,6 +446,53 @@ export const adminApi = {
       return;
     }
     await request(`/admin/banners/${bannerId}`, { method: 'DELETE' });
+  },
+
+  async listRiders(): Promise<RiderProfile[]> {
+    if (isDemoMode()) return structuredClone(demoStore.riders);
+    const data = await request<{ riders: RiderProfile[] }>('/admin/riders');
+    return data.riders;
+  },
+
+  async verifyRider(userId: string, status: RiderVerificationStatus): Promise<RiderProfile> {
+    if (isDemoMode()) {
+      const idx = demoStore.riders.findIndex((r) => r.userId === userId);
+      if (idx === -1) throw new Error('Rider not found');
+      demoStore.riders[idx] = {
+        ...demoStore.riders[idx],
+        verificationStatus: status,
+        isOnline: status === 'approved' ? demoStore.riders[idx].isOnline : false,
+      };
+      return structuredClone(demoStore.riders[idx]);
+    }
+    const data = await request<{ riderProfile: RiderProfile }>(
+      `/admin/riders/${userId}/verification`,
+      { method: 'PATCH', body: JSON.stringify({ status }) }
+    );
+    return data.riderProfile;
+  },
+
+  async assignRider(
+    orderId: string,
+    riderId: string,
+    riderFee: number = 1500
+  ): Promise<DeliveryAssignment> {
+    if (isDemoMode()) {
+      return {
+        id: `del-${Math.random().toString(36).slice(2, 8)}`,
+        orderId,
+        riderId,
+        status: 'assigned',
+        deliveryPin: String(Math.floor(1000 + Math.random() * 9000)),
+        riderFee,
+        assignedAt: new Date().toISOString(),
+      };
+    }
+    const data = await request<{ delivery: DeliveryAssignment }>(
+      `/admin/orders/${orderId}/assign-rider`,
+      { method: 'POST', body: JSON.stringify({ riderId, riderFee }) }
+    );
+    return data.delivery;
   },
 };
 

@@ -11,6 +11,7 @@ import { ProductsPage } from './pages/ProductsPage';
 import { ProductEditorPage } from './pages/ProductEditorPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { CustomersPage } from './pages/CustomersPage';
+import { RidersPage } from './pages/RidersPage';
 import { PromosPage } from './pages/PromosPage';
 import { BannersPage } from './pages/BannersPage';
 import { PaymentsPage } from './pages/PaymentsPage';
@@ -55,6 +56,7 @@ export function App() {
               <Route path="products/:id" element={<ProductEditorPage />} />
               <Route path="categories" element={<CategoriesPage />} />
               <Route path="customers" element={<CustomersPage />} />
+              <Route path="riders" element={<RidersPage />} />
               <Route path="promos" element={<PromosPage />} />
               <Route path="banners" element={<BannersPage />} />
               <Route path="payments" element={<PaymentsPage />} />

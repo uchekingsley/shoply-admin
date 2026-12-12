@@ -5,6 +5,7 @@ import type {
   Order,
   Product,
   PromoCode,
+  RiderProfile,
 } from '../types/admin';
 
 export const DEMO_ADMIN_USER: Customer = {
@@ -365,6 +366,35 @@ export const DEMO_BANNERS: Banner[] = [
     targetRoute: '/products?category=cat-fash',
     isActive: true,
     sortOrder: 2,
+  },
+];
+
+export const DEMO_RIDERS: RiderProfile[] = [
+  {
+    id: 'rid-01',
+    userId: 'usr-rid-01',
+    fullName: 'Tunde Adebayo',
+    email: 'tunde.rider@shoply.ng',
+    phoneNumber: '+2348095550199',
+    vehicleType: 'motorcycle',
+    plateNumber: 'LAG-402-XY',
+    verificationStatus: 'approved',
+    isOnline: true,
+    totalEarnings: 34500,
+    createdAt: new Date(Date.now() - 86400000 * 7).toISOString(),
+  },
+  {
+    id: 'rid-02',
+    userId: 'usr-rid-02',
+    fullName: 'Ibrahim Musa',
+    email: 'ibrahim.rider@shoply.ng',
+    phoneNumber: '+2348037771234',
+    vehicleType: 'van',
+    plateNumber: 'ABJ-918-KD',
+    verificationStatus: 'pending',
+    isOnline: false,
+    totalEarnings: 0,
+    createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
   },
 ];
 

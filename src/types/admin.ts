@@ -135,3 +135,29 @@ export interface Banner {
   sortOrder: number;
 }
 
+export type RiderVerificationStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
+
+export interface RiderProfile {
+  id: string;
+  userId: string;
+  fullName?: string | null;
+  email?: string | null;
+  phoneNumber?: string | null;
+  vehicleType: string;
+  plateNumber?: string | null;
+  verificationStatus: RiderVerificationStatus;
+  isOnline: boolean;
+  totalEarnings: number;
+  createdAt: string;
+}
+
+export interface DeliveryAssignment {
+  id: string;
+  orderId: string;
+  riderId: string;
+  status: string;
+  deliveryPin?: string;
+  riderFee: number;
+  assignedAt: string;
+}
+

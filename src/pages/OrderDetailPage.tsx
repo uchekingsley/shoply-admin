@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Bell, MapPin, CreditCard, User, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Bell, MapPin, CreditCard, User, ExternalLink, Bike } from 'lucide-react';
 import { adminApi, formatNaira } from '../lib/api';
 import type { OrderStatus } from '../types/admin';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge';
@@ -26,7 +26,28 @@ export function OrderDetailPage() {
 
   const order = (ordersQuery.data || []).find((o) => o.id === id);
   const [selectedStatus, setSelectedStatus] = useState<OrderStatus | ''>('');
+  const [selectedRiderId, setSelectedRiderId] = useState('');
+  const [riderFee, setRiderFee] = useState('1500');
+  const [assignedPin, setAssignedPin] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const ridersQuery = useQuery({
+    queryKey: ['riders'],
+    queryFn: adminApi.listRiders,
+  });
+
+  const approvedRiders = (ridersQuery.data || []).filter(
+    (r) => r.verificationStatus === 'approved'
+  );
+
+  const assignMutation = useMutation({
+    mutationFn: () =>
+      adminApi.assignRider(id!, selectedRiderId, Number(riderFee || 1500)),
+    onSuccess: (delivery) => {
+      setAssignedPin(delivery.deliveryPin || null);
+      setFeedback(`Rider assigned! Customer delivery PIN: ${delivery.deliveryPin}`);
+    },
+  });
 
   const statusMutation = useMutation({
     mutationFn: (status: OrderStatus) => adminApi.updateOrderStatus(id!, status),
@@ -237,6 +258,46 @@ export function OrderDetailPage() {
               <span>Ref: {order.paymentReference || 'Pending'}</span>
               <ExternalLink className="w-3.5 h-3.5 text-black/40" />
             </button>
+          </div>
+
+          <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-3">
+            <h2 className="text-base font-bold flex items-center gap-2">
+              <Bike className="w-4 h-4 text-[#5d8a14]" />
+              <span>Dispatch Rider</span>
+            </h2>
+            <select
+              value={selectedRiderId}
+              onChange={(e) => setSelectedRiderId(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl border border-black/15 text-xs font-semibold outline-none focus:border-[#94C83D]"
+            >
+              <option value="">Select approved rider...</option>
+              {approvedRiders.map((r) => (
+                <option key={r.userId} value={r.userId}>
+                  {r.fullName} ({r.vehicleType} • {r.isOnline ? 'Online' : 'Offline'})
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min={0}
+              value={riderFee}
+              onChange={(e) => setRiderFee(e.target.value)}
+              placeholder="Rider fee (₦)"
+              className="w-full px-3 py-2 rounded-xl border border-black/15 text-xs outline-none focus:border-[#94C83D]"
+            />
+            <button
+              type="button"
+              disabled={!selectedRiderId || assignMutation.isPending}
+              onClick={() => assignMutation.mutate()}
+              className="w-full py-2.5 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-[#2a2a2a] disabled:opacity-50"
+            >
+              {assignMutation.isPending ? 'Assigning...' : 'Assign Rider & Generate PIN'}
+            </button>
+            {assignedPin && (
+              <div className="p-3 rounded-xl bg-[#94C83D]/20 border border-[#94C83D] text-xs font-bold text-center">
+                Customer Delivery PIN: <span className="font-mono text-sm">{assignedPin}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
