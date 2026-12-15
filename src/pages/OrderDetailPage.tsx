@@ -36,9 +36,9 @@ export function OrderDetailPage() {
     queryFn: adminApi.listRiders,
   });
 
-  const approvedRiders = (ridersQuery.data || []).filter(
-    (r) => r.verificationStatus === 'approved'
-  );
+  const approvedRiders = (ridersQuery.data || [])
+    .filter((r) => r.verificationStatus === 'approved')
+    .sort((a, b) => Number(b.isOnline) - Number(a.isOnline));
 
   const assignMutation = useMutation({
     mutationFn: () =>

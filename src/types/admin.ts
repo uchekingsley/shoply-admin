@@ -146,18 +146,52 @@ export interface RiderProfile {
   vehicleType: string;
   plateNumber?: string | null;
   verificationStatus: RiderVerificationStatus;
+  rejectionReason?: string | null;
+  idDocumentPath?: string | null;
+  driversLicensePath?: string | null;
+  vehicleInsurancePath?: string | null;
+  selfiePath?: string | null;
   isOnline: boolean;
+  currentLat?: number | null;
+  currentLng?: number | null;
+  lastLocationAt?: string | null;
   totalEarnings: number;
+  walletBalance?: number;
   createdAt: string;
+}
+
+export interface RiderDocuments {
+  idDocumentUrl: string | null;
+  driversLicenseUrl: string | null;
+  vehicleInsuranceUrl: string | null;
+  selfieUrl: string | null;
 }
 
 export interface DeliveryAssignment {
   id: string;
   orderId: string;
   riderId: string;
+  riderName?: string | null;
+  riderPhone?: string | null;
   status: string;
   deliveryPin?: string;
   riderFee: number;
+  issueNote?: string | null;
+  podPhotoPath?: string | null;
   assignedAt: string;
+}
+
+export interface RiderPayoutItem {
+  id: string;
+  riderId: string;
+  riderName?: string | null;
+  riderEmail?: string | null;
+  bankName?: string | null;
+  accountNumber?: string | null;
+  amount: number;
+  fee: number;
+  status: string;
+  reference: string;
+  createdAt: string;
 }
 

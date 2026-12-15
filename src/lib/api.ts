@@ -8,6 +8,8 @@ import type {
   OrderStatus,
   Product,
   PromoCode,
+  RiderDocuments,
+  RiderPayoutItem,
   RiderProfile,
   RiderVerificationStatus,
 } from '../types/admin';
@@ -454,22 +456,86 @@ export const adminApi = {
     return data.riders;
   },
 
-  async verifyRider(userId: string, status: RiderVerificationStatus): Promise<RiderProfile> {
+  async verifyRider(
+    userId: string,
+    status: RiderVerificationStatus,
+    rejectionReason?: string
+  ): Promise<RiderProfile> {
     if (isDemoMode()) {
       const idx = demoStore.riders.findIndex((r) => r.userId === userId);
       if (idx === -1) throw new Error('Rider not found');
       demoStore.riders[idx] = {
         ...demoStore.riders[idx],
         verificationStatus: status,
+        rejectionReason: status === 'approved' ? null : rejectionReason || null,
         isOnline: status === 'approved' ? demoStore.riders[idx].isOnline : false,
       };
       return structuredClone(demoStore.riders[idx]);
     }
     const data = await request<{ riderProfile: RiderProfile }>(
       `/admin/riders/${userId}/verification`,
-      { method: 'PATCH', body: JSON.stringify({ status }) }
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          status,
+          ...(rejectionReason ? { rejectionReason } : {}),
+        }),
+      }
     );
     return data.riderProfile;
+  },
+
+  async getRiderDocuments(userId: string): Promise<RiderDocuments> {
+    if (isDemoMode()) {
+      return {
+        idDocumentUrl: null,
+        driversLicenseUrl: null,
+        vehicleInsuranceUrl: null,
+        selfieUrl: null,
+      };
+    }
+    const data = await request<{ documents: RiderDocuments }>(
+      `/admin/riders/${userId}/documents`
+    );
+    return data.documents;
+  },
+
+  async listDeliveries(status?: string): Promise<DeliveryAssignment[]> {
+    if (isDemoMode()) return [];
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    const data = await request<{ deliveries: DeliveryAssignment[] }>(`/admin/deliveries${qs}`);
+    return data.deliveries;
+  },
+
+  async reassignDelivery(
+    deliveryId: string,
+    riderId: string,
+    riderFee?: number
+  ): Promise<DeliveryAssignment> {
+    if (isDemoMode()) {
+      return {
+        id: `del-${Math.random().toString(36).slice(2, 8)}`,
+        orderId: 'ORD-DEMO',
+        riderId,
+        status: 'assigned',
+        riderFee: riderFee ?? 1500,
+        assignedAt: new Date().toISOString(),
+      };
+    }
+    const data = await request<{ delivery: DeliveryAssignment }>(
+      `/admin/deliveries/${deliveryId}/reassign`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ riderId, ...(riderFee !== undefined ? { riderFee } : {}) }),
+      }
+    );
+    return data.delivery;
+  },
+
+  async listRiderPayouts(): Promise<RiderPayoutItem[]> {
+    if (isDemoMode()) return [];
+    const data = await request<{ payouts: RiderPayoutItem[] }>('/admin/rider-payouts');
+    return data.payouts;
   },
 
   async assignRider(
