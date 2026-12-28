@@ -37,6 +37,14 @@ export function OrderDetailPage() {
     queryFn: adminApi.listRiders,
   });
 
+  const returnPhotosQuery = useQuery({
+    queryKey: ['order-return-photos', id],
+    queryFn: () => adminApi.getOrderReturnPhotos(id!),
+    enabled: Boolean(
+      id && order && (order.status === 'Return Requested' || (order.returnPhotos?.length ?? 0) > 0)
+    ),
+  });
+
   const approvedRiders = (ridersQuery.data || [])
     .filter((r) => r.verificationStatus === 'approved')
     .sort((a, b) => Number(b.isOnline) - Number(a.isOnline));
@@ -160,6 +168,54 @@ export function OrderDetailPage() {
           }`}
         >
           {feedback.text}
+        </div>
+      )}
+
+      {(order.status === 'Return Requested' || order.returnReason) && (
+        <div className="bg-amber-50 border border-amber-300 rounded-2xl p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-extrabold text-amber-950">
+                Customer Return Request
+              </h2>
+              <p className="text-xs text-amber-900/80">
+                Reason: <span className="font-bold">{order.returnReason || 'Not specified'}</span>
+                {order.returnRequestedAt
+                  ? ` • Submitted ${new Date(order.returnRequestedAt).toLocaleString()}`
+                  : ''}
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-200 text-amber-950">
+              {order.status}
+            </span>
+          </div>
+          {order.returnNote && (
+            <p className="text-sm text-amber-950 bg-white/70 rounded-xl p-3 border border-amber-200">
+              {order.returnNote}
+            </p>
+          )}
+          {(returnPhotosQuery.data || []).length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold text-amber-950">Photo Evidence</p>
+              <div className="flex flex-wrap gap-3">
+                {(returnPhotosQuery.data || []).map((url, idx) => (
+                  <a
+                    key={url}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block rounded-xl overflow-hidden border border-amber-300 hover:opacity-90 transition-opacity"
+                  >
+                    <img
+                      src={url}
+                      alt={`Return evidence ${idx + 1}`}
+                      className="w-24 h-24 object-cover bg-white"
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -195,6 +195,14 @@ export const adminApi = {
     return data.order;
   },
 
+  async getOrderReturnPhotos(orderId: string): Promise<string[]> {
+    if (isDemoMode()) return [];
+    const data = await request<{ orderId: string; photoUrls: string[] }>(
+      `/admin/orders/${orderId}/return-photos`
+    );
+    return data.photoUrls || [];
+  },
+
   async expireStaleOrders(): Promise<{ expiredCount: number }> {
     if (isDemoMode()) {
       let count = 0;
