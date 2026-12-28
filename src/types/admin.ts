@@ -6,7 +6,7 @@ export type OrderStatus =
   | 'Return Requested'
   | 'Cancelled';
 
-export type PaymentStatus = 'pending' | 'paid' | 'failed';
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'needs_refund';
 
 export interface DeliveryAddress {
   id?: string;
@@ -189,17 +189,63 @@ export interface DeliveryAssignment {
   returnedToHubAt?: string | null;
 }
 
+export type RiderPayoutStatus =
+  | 'requested'
+  | 'processing'
+  | 'success'
+  | 'failed'
+  | 'reversed'
+  | 'rejected';
+
 export interface RiderPayoutItem {
   id: string;
   riderId: string;
   riderName?: string | null;
   riderEmail?: string | null;
+  bankAccountId?: string | null;
   bankName?: string | null;
   accountNumber?: string | null;
+  accountNumberLast4?: string | null;
   amount: number;
   fee: number;
-  status: string;
+  netAmount: number;
+  status: RiderPayoutStatus;
   reference: string;
+  providerStatus?: string | null;
+  verifiedAt?: string | null;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  rejectionReason?: string | null;
+  failureReason?: string | null;
+  processedAt?: string | null;
   createdAt: string;
+}
+
+export interface ApprovePayoutResult {
+  httpStatus: number;
+  pendingVerification: boolean;
+  message?: string;
+  error?: string;
+  payout: RiderPayoutItem;
+}
+
+export interface WalletMismatch {
+  riderId: string;
+  cachedWalletBalance: number;
+  ledgerBalance: number;
+  drift: number;
+}
+
+export interface WalletReconcileResult {
+  healthy: boolean;
+  mismatches: WalletMismatch[];
+  stuckPayouts: RiderPayoutItem[];
+}
+
+export interface ReconcileSweepResult {
+  checkedPayouts: number;
+  resolvedPayouts: number;
+  checkedOrders: number;
+  resolvedOrders: number;
 }
 

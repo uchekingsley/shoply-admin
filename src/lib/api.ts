@@ -1,5 +1,6 @@
 import type {
   AnalyticsSummary,
+  ApprovePayoutResult,
   Banner,
   Category,
   Customer,
@@ -8,10 +9,12 @@ import type {
   OrderStatus,
   Product,
   PromoCode,
+  ReconcileSweepResult,
   RiderDocuments,
   RiderPayoutItem,
   RiderProfile,
   RiderVerificationStatus,
+  WalletReconcileResult,
 } from '../types/admin';
 import {
   DEMO_ADMIN_USER,
@@ -63,10 +66,10 @@ export function setUnauthorizedHandler(handler: (() => void) | null) {
   handling401 = false;
 }
 
-async function request<T>(
+async function requestWithStatus<T>(
   path: string,
   options: RequestInit & { timeoutMs?: number } = {}
-): Promise<T> {
+): Promise<{ status: number; data: T }> {
   const { timeoutMs = 60000, signal: callerSignal, ...rest } = options;
   const token = localStorage.getItem(STORAGE_KEYS.token);
   const headers = new Headers(rest.headers || {});
@@ -111,7 +114,7 @@ async function request<T>(
       }
       throw new Error(data.error || `Request failed (${res.status})`);
     }
-    return data as T;
+    return { status: res.status, data: data as T };
   } catch (err: unknown) {
     if (err instanceof DOMException && err.name === 'AbortError' && timedOut) {
       throw new Error('Server is waking up or network is slow. Please try again.');
@@ -124,6 +127,14 @@ async function request<T>(
     clearTimeout(timer);
     callerSignal?.removeEventListener('abort', onCallerAbort);
   }
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit & { timeoutMs?: number } = {}
+): Promise<T> {
+  const { data } = await requestWithStatus<T>(path, options);
+  return data;
 }
 
 export const adminApi = {
@@ -610,6 +621,66 @@ export const adminApi = {
     if (isDemoMode()) return [];
     const data = await request<{ payouts: RiderPayoutItem[] }>('/admin/rider-payouts');
     return data.payouts;
+  },
+
+  async approveRiderPayout(payoutId: string): Promise<ApprovePayoutResult> {
+    if (isDemoMode()) {
+      throw new Error('Payout approvals are disabled in demo mode.');
+    }
+    const { status, data } = await requestWithStatus<{
+      payout: RiderPayoutItem;
+      message?: string;
+      error?: string;
+    }>(`/admin/rider-payouts/${encodeURIComponent(payoutId)}/approve`, { method: 'POST' });
+    return {
+      httpStatus: status,
+      pendingVerification: status === 202,
+      message: data.message,
+      error: data.error,
+      payout: data.payout,
+    };
+  },
+
+  async rejectRiderPayout(payoutId: string, reason: string): Promise<RiderPayoutItem> {
+    if (isDemoMode()) {
+      throw new Error('Payout rejections are disabled in demo mode.');
+    }
+    const trimmed = reason.trim();
+    if (!trimmed) {
+      throw new Error('Rejection reason is required.');
+    }
+    const data = await request<{ payout: RiderPayoutItem }>(
+      `/admin/rider-payouts/${encodeURIComponent(payoutId)}/reject`,
+      { method: 'POST', body: JSON.stringify({ reason: trimmed }) }
+    );
+    return data.payout;
+  },
+
+  async verifyRiderPayout(payoutId: string): Promise<RiderPayoutItem> {
+    if (isDemoMode()) {
+      throw new Error('Paystack verification is disabled in demo mode.');
+    }
+    const data = await request<{ payout: RiderPayoutItem }>(
+      `/admin/rider-payouts/${encodeURIComponent(payoutId)}/verify`,
+      { method: 'POST' }
+    );
+    return data.payout;
+  },
+
+  async reconcileRiderWallets(): Promise<WalletReconcileResult> {
+    if (isDemoMode()) {
+      return { healthy: true, mismatches: [], stuckPayouts: [] };
+    }
+    return request<WalletReconcileResult>('/admin/rider-wallet/reconcile');
+  },
+
+  async reconcilePendingPayments(): Promise<ReconcileSweepResult> {
+    if (isDemoMode()) {
+      return { checkedPayouts: 0, resolvedPayouts: 0, checkedOrders: 0, resolvedOrders: 0 };
+    }
+    return request<ReconcileSweepResult>('/admin/payments/reconcile-pending', {
+      method: 'POST',
+    });
   },
 
   async assignRider(

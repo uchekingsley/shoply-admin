@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { FleetMap } from '../components/FleetMap';
+import { PayoutsAuditPanel } from '../components/PayoutsAuditPanel';
 import { adminApi, formatNaira } from '../lib/api';
 import type { RiderProfile, RiderVerificationStatus } from '../types/admin';
 
@@ -45,12 +46,6 @@ export function RidersPage() {
     queryKey: ['admin-issues'],
     queryFn: () => adminApi.listDeliveries('issue_reported,returning_to_hub,returned_to_hub'),
     enabled: section === 'issues',
-  });
-
-  const payoutsQuery = useQuery({
-    queryKey: ['admin-payouts'],
-    queryFn: adminApi.listRiderPayouts,
-    enabled: section === 'payouts',
   });
 
   const docsQuery = useQuery({
@@ -401,52 +396,7 @@ export function RidersPage() {
         </div>
       )}
 
-      {section === 'payouts' && (
-        <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-[#F4F5F2] text-xs font-semibold text-black/60">
-                <tr>
-                  <th className="px-6 py-3.5">Rider</th>
-                  <th className="px-6 py-3.5">Bank</th>
-                  <th className="px-6 py-3.5">Reference</th>
-                  <th className="px-6 py-3.5">Amount</th>
-                  <th className="px-6 py-3.5">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-black/5">
-                {(payoutsQuery.data || []).length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-6 py-10 text-center text-sm text-black/50">
-                      No rider payouts recorded yet.
-                    </td>
-                  </tr>
-                ) : (
-                  (payoutsQuery.data || []).map((p) => (
-                    <tr key={p.id}>
-                      <td className="px-6 py-4">
-                        <p className="font-bold">{p.riderName || p.riderId}</p>
-                        <p className="text-xs text-black/55">{p.riderEmail || ''}</p>
-                      </td>
-                      <td className="px-6 py-4 text-xs">
-                        <p className="font-semibold">{p.bankName || 'N/A'}</p>
-                        <p className="text-black/50 font-mono">{p.accountNumber || ''}</p>
-                      </td>
-                      <td className="px-6 py-4 font-mono text-xs">{p.reference}</td>
-                      <td className="px-6 py-4 font-bold">{formatNaira(p.amount)}</td>
-                      <td className="px-6 py-4">
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize bg-[#F4F5F2]">
-                          {p.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      {section === 'payouts' && <PayoutsAuditPanel />}
 
       {inspectRider && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
