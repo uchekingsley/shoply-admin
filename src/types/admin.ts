@@ -176,10 +176,13 @@ export interface DeliveryAssignment {
   riderPhone?: string | null;
   status: string;
   deliveryPin?: string;
+  returnPin?: string | null;
   riderFee: number;
   issueNote?: string | null;
   podPhotoPath?: string | null;
   assignedAt: string;
+  returnRequestedAt?: string | null;
+  returnedToHubAt?: string | null;
 }
 
 export interface RiderPayoutItem {
