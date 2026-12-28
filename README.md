@@ -37,3 +37,10 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 - **Rider App (React Native / Expo, Feature-Based):** [uchekingsley/shoply-rider](https://github.com/uchekingsley/shoply-rider)
 - **Backend API (Flask / PostgreSQL):** [uchekingsley/shoply-api](https://github.com/uchekingsley/shoply-api) — Live: `https://shoply-api-7wre.onrender.com`
 - **Admin Dashboard (React / Vite):** [uchekingsley/shoply-admin](https://github.com/uchekingsley/shoply-admin) — Live: `https://uchekingsley.github.io/shoply-admin/`
+
+## Documentation
+See [`docs/README.md`](./docs/README.md) for the full developer documentation:
+- [Ecosystem & Connection Guide](./docs/ECOSYSTEM.md)
+- [Admin Console Guide](./docs/ADMIN_GUIDE.md)
+- [Setup & Operations Runbook](./docs/SETUP_AND_RUNBOOK.md)
+
