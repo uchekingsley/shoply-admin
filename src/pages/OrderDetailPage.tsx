@@ -11,6 +11,7 @@ const ORDER_STATUSES: OrderStatus[] = [
   'Shipped',
   'In Transit',
   'Delivered',
+  'Return Requested',
   'Cancelled',
 ];
 
@@ -29,7 +30,7 @@ export function OrderDetailPage() {
   const [selectedRiderId, setSelectedRiderId] = useState('');
   const [riderFee, setRiderFee] = useState('1500');
   const [assignedPin, setAssignedPin] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const ridersQuery = useQuery({
     queryKey: ['riders'],
@@ -41,11 +42,22 @@ export function OrderDetailPage() {
     .sort((a, b) => Number(b.isOnline) - Number(a.isOnline));
 
   const assignMutation = useMutation({
-    mutationFn: () =>
-      adminApi.assignRider(id!, selectedRiderId, Number(riderFee || 1500)),
+    mutationFn: () => {
+      const parsedFee = Number(riderFee);
+      if (!Number.isFinite(parsedFee) || parsedFee < 0) {
+        return Promise.reject(new Error('Rider fee must be a valid non-negative number.'));
+      }
+      return adminApi.assignRider(id!, selectedRiderId, parsedFee);
+    },
     onSuccess: (delivery) => {
       setAssignedPin(delivery.deliveryPin || null);
-      setFeedback(`Rider assigned! Customer delivery PIN: ${delivery.deliveryPin}`);
+      setFeedback({ ok: true, text: `Rider assigned! Customer delivery PIN: ${delivery.deliveryPin}` });
+    },
+    onError: (err) => {
+      setFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Unable to assign rider.',
+      });
     },
   });
 
@@ -54,8 +66,17 @@ export function OrderDetailPage() {
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       queryClient.invalidateQueries({ queryKey: ['analytics'] });
-      setFeedback(`Order ${updated.id} updated to "${updated.status}" and customer notified.`);
+      setFeedback({
+        ok: true,
+        text: `Order ${updated.id} updated to "${updated.status}" and customer notified.`,
+      });
       setTimeout(() => setFeedback(null), 5000);
+    },
+    onError: (err) => {
+      setFeedback({
+        ok: false,
+        text: err instanceof Error ? err.message : 'Unable to update order status.',
+      });
     },
   });
 
@@ -131,8 +152,14 @@ export function OrderDetailPage() {
       </div>
 
       {feedback && (
-        <div className="p-3.5 rounded-xl bg-[#94C83D]/20 border border-[#94C83D] text-sm font-semibold">
-          {feedback}
+        <div
+          className={`p-3.5 rounded-xl border text-sm font-semibold ${
+            feedback.ok
+              ? 'bg-[#94C83D]/20 border-[#94C83D] text-[#141414]'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          {feedback.text}
         </div>
       )}
 

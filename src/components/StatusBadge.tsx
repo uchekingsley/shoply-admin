@@ -5,6 +5,7 @@ const ORDER_STYLES: Record<OrderStatus, string> = {
   Shipped: 'bg-blue-50 text-blue-800 border-blue-200',
   'In Transit': 'bg-indigo-50 text-indigo-800 border-indigo-200',
   Delivered: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  'Return Requested': 'bg-orange-50 text-orange-800 border-orange-200',
   Cancelled: 'bg-rose-50 text-rose-800 border-rose-200',
 };
 

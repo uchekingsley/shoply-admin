@@ -12,6 +12,7 @@ const STATUS_TABS: Array<'All' | OrderStatus> = [
   'Shipped',
   'In Transit',
   'Delivered',
+  'Return Requested',
   'Cancelled',
 ];
 

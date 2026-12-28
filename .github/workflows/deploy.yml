@@ -33,6 +33,7 @@ jobs:
       - name: Build
         env:
           VITE_API_URL: https://shoply-api-7wre.onrender.com/api
+          VITE_MAPBOX_TOKEN: ${{ secrets.VITE_MAPBOX_TOKEN }}
         run: npm run build
 
       - name: Setup Pages

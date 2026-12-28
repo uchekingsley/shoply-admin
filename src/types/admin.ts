@@ -3,6 +3,7 @@ export type OrderStatus =
   | 'Shipped'
   | 'In Transit'
   | 'Delivered'
+  | 'Return Requested'
   | 'Cancelled';
 
 export type PaymentStatus = 'pending' | 'paid' | 'failed';

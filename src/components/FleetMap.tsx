@@ -36,12 +36,20 @@ export function FleetMap({ riders }: FleetMapProps) {
       el.className = 'w-4 h-4 rounded-full border-2 border-white shadow';
       el.style.backgroundColor = rider.isOnline ? '#94C83D' : '#6B7280';
 
-      const popup = new mapboxgl.Popup({ offset: 18 }).setHTML(
-        `<div style="font-family:sans-serif;font-size:12px;">
-          <strong>${rider.fullName || 'Shoply Rider'}</strong><br/>
-          <span>${rider.vehicleType} • ${rider.isOnline ? 'Online' : 'Offline'}</span>
-        </div>`
-      );
+      const popupContent = document.createElement('div');
+      popupContent.style.fontFamily = 'sans-serif';
+      popupContent.style.fontSize = '12px';
+
+      const nameEl = document.createElement('strong');
+      nameEl.textContent = rider.fullName || 'Shoply Rider';
+      popupContent.appendChild(nameEl);
+      popupContent.appendChild(document.createElement('br'));
+
+      const metaEl = document.createElement('span');
+      metaEl.textContent = `${rider.vehicleType} • ${rider.isOnline ? 'Online' : 'Offline'}`;
+      popupContent.appendChild(metaEl);
+
+      const popup = new mapboxgl.Popup({ offset: 18 }).setDOMContent(popupContent);
       const marker = new mapboxgl.Marker(el)
         .setLngLat([rider.currentLng as number, rider.currentLat as number])
         .setPopup(popup)
