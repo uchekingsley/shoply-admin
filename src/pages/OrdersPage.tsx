@@ -31,6 +31,7 @@ export function OrdersPage() {
   const ordersQuery = useQuery({
     queryKey: ['orders'],
     queryFn: adminApi.listOrders,
+    refetchInterval: 10000,
   });
 
   const expireMutation = useMutation({

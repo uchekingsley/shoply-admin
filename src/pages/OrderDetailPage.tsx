@@ -23,6 +23,7 @@ export function OrderDetailPage() {
   const ordersQuery = useQuery({
     queryKey: ['orders'],
     queryFn: adminApi.listOrders,
+    refetchInterval: 10000,
   });
 
   const order = (ordersQuery.data || []).find((o) => o.id === id);
@@ -35,6 +36,7 @@ export function OrderDetailPage() {
   const ridersQuery = useQuery({
     queryKey: ['riders'],
     queryFn: adminApi.listRiders,
+    refetchInterval: 10000,
   });
 
   const approvedRiders = (ridersQuery.data || [])

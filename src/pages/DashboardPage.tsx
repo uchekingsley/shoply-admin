@@ -19,11 +19,13 @@ export function DashboardPage() {
   const analyticsQuery = useQuery({
     queryKey: ['analytics'],
     queryFn: adminApi.getAnalytics,
+    refetchInterval: 10000,
   });
 
   const ordersQuery = useQuery({
     queryKey: ['orders'],
     queryFn: adminApi.listOrders,
+    refetchInterval: 10000,
   });
 
   const productsQuery = useQuery({

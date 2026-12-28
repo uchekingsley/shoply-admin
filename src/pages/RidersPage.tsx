@@ -39,18 +39,21 @@ export function RidersPage() {
   const ridersQuery = useQuery({
     queryKey: ['riders'],
     queryFn: adminApi.listRiders,
+    refetchInterval: 10000,
   });
 
   const issuesQuery = useQuery({
     queryKey: ['admin-issues'],
     queryFn: () => adminApi.listDeliveries('issue_reported'),
     enabled: section === 'issues',
+    refetchInterval: 10000,
   });
 
   const payoutsQuery = useQuery({
     queryKey: ['admin-payouts'],
     queryFn: adminApi.listRiderPayouts,
     enabled: section === 'payouts',
+    refetchInterval: 10000,
   });
 
   const docsQuery = useQuery({
