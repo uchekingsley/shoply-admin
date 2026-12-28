@@ -582,6 +582,22 @@ export const adminApi = {
     return data.delivery;
   },
 
+  async requestReturnToHub(deliveryId: string): Promise<DeliveryAssignment> {
+    const data = await request<{ delivery: DeliveryAssignment }>(
+      `/admin/deliveries/${deliveryId}/request-return`,
+      { method: 'POST' }
+    );
+    return data.delivery;
+  },
+
+  async confirmHubReturn(deliveryId: string): Promise<DeliveryAssignment> {
+    const data = await request<{ delivery: DeliveryAssignment }>(
+      `/admin/deliveries/${deliveryId}/confirm-hub-return`,
+      { method: 'POST' }
+    );
+    return data.delivery;
+  },
+
   async listRiderPayouts(): Promise<RiderPayoutItem[]> {
     if (isDemoMode()) return [];
     const data = await request<{ payouts: RiderPayoutItem[] }>('/admin/rider-payouts');

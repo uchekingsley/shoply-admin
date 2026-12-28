@@ -43,7 +43,7 @@ export function RidersPage() {
 
   const issuesQuery = useQuery({
     queryKey: ['admin-issues'],
-    queryFn: () => adminApi.listDeliveries('issue_reported'),
+    queryFn: () => adminApi.listDeliveries('issue_reported,returning_to_hub,returned_to_hub'),
     enabled: section === 'issues',
   });
 
@@ -84,7 +84,33 @@ export function RidersPage() {
     mutationFn: ({ deliveryId, riderId }: { deliveryId: string; riderId: string }) =>
       adminApi.reassignDelivery(deliveryId, riderId),
     onSuccess: () => {
+      setActionError(null);
       queryClient.invalidateQueries({ queryKey: ['admin-issues'] });
+    },
+    onError: (err: unknown) => {
+      setActionError(err instanceof Error ? err.message : 'Unable to reassign delivery.');
+    },
+  });
+
+  const requestReturnMutation = useMutation({
+    mutationFn: (deliveryId: string) => adminApi.requestReturnToHub(deliveryId),
+    onSuccess: () => {
+      setActionError(null);
+      queryClient.invalidateQueries({ queryKey: ['admin-issues'] });
+    },
+    onError: (err: unknown) => {
+      setActionError(err instanceof Error ? err.message : 'Unable to request return to hub.');
+    },
+  });
+
+  const confirmReturnMutation = useMutation({
+    mutationFn: (deliveryId: string) => adminApi.confirmHubReturn(deliveryId),
+    onSuccess: () => {
+      setActionError(null);
+      queryClient.invalidateQueries({ queryKey: ['admin-issues'] });
+    },
+    onError: (err: unknown) => {
+      setActionError(err instanceof Error ? err.message : 'Unable to confirm hub return.');
     },
   });
 
@@ -272,70 +298,104 @@ export function RidersPage() {
       {section === 'issues' && (
         <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-black/5">
-            <h2 className="font-bold text-base">Reported Delivery Issues</h2>
+            <h2 className="font-bold text-base">Reported Issues & Returns</h2>
             <p className="text-xs text-black/55">
-              Inspect issue notes and reassign affected orders to an available rider.
+              Request returns back to Ikeja Dispatch Hub, confirm physical receipt with the 4-digit Return PIN, or reassign for redelivery.
             </p>
           </div>
           <div className="divide-y divide-black/5">
             {(issuesQuery.data || []).length === 0 ? (
               <div className="px-6 py-10 text-center text-sm text-black/50">
-                No open delivery issues right now.
+                No open delivery issues or returns right now.
               </div>
             ) : (
-              (issuesQuery.data || []).map((del) => (
-                <div
-                  key={del.id}
-                  className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm">Order #{del.orderId}</span>
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700">
-                        issue_reported
-                      </span>
+              (issuesQuery.data || []).map((del) => {
+                const isReturning = del.status === 'returning_to_hub';
+                const isReturned = del.status === 'returned_to_hub';
+                const badgeClass = isReturned
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : isReturning
+                    ? 'bg-amber-50 text-amber-800'
+                    : 'bg-rose-50 text-rose-700';
+                return (
+                  <div
+                    key={del.id}
+                    className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-sm">Order #{del.orderId}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${badgeClass}`}>
+                          {del.status.replace(/_/g, ' ')}
+                        </span>
+                        {isReturning && del.returnPin && (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#141414] text-[#94C83D]">
+                            Hub Return PIN: {del.returnPin}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-black/60">
+                        Rider: {del.riderName || del.riderId}
+                        {del.riderPhone ? ` (${del.riderPhone})` : ''} • Fee: {formatNaira(del.riderFee)}
+                      </p>
+                      <p className="text-xs font-semibold text-rose-700">
+                        Note: {del.issueNote || 'No details provided'}
+                      </p>
                     </div>
-                    <p className="text-xs text-black/60">
-                      Rider: {del.riderName || del.riderId} • Fee: {formatNaira(del.riderFee)}
-                    </p>
-                    <p className="text-xs font-semibold text-rose-700">
-                      Note: {del.issueNote || 'No details provided'}
-                    </p>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      value={reassignTargets[del.id] || ''}
-                      onChange={(e) =>
-                        setReassignTargets((prev) => ({ ...prev, [del.id]: e.target.value }))
-                      }
-                      className="px-3 py-2 rounded-xl border border-black/15 text-xs font-semibold"
-                    >
-                      <option value="">Select replacement rider...</option>
-                      {approvedRiders
-                        .filter((r) => r.userId !== del.riderId)
-                        .map((r) => (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {del.status === 'issue_reported' && (
+                        <button
+                          type="button"
+                          disabled={requestReturnMutation.isPending}
+                          onClick={() => requestReturnMutation.mutate(del.id)}
+                          className="px-3.5 py-2 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 text-xs font-bold disabled:opacity-40"
+                        >
+                          {requestReturnMutation.isPending ? 'Requesting...' : 'Request Return to Hub'}
+                        </button>
+                      )}
+                      {isReturning && (
+                        <button
+                          type="button"
+                          disabled={confirmReturnMutation.isPending}
+                          onClick={() => confirmReturnMutation.mutate(del.id)}
+                          className="px-3.5 py-2 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-800 text-xs font-bold disabled:opacity-40"
+                        >
+                          {confirmReturnMutation.isPending ? 'Confirming...' : 'Confirm Received at Hub'}
+                        </button>
+                      )}
+                      <select
+                        value={reassignTargets[del.id] || ''}
+                        onChange={(e) =>
+                          setReassignTargets((prev) => ({ ...prev, [del.id]: e.target.value }))
+                        }
+                        className="px-3 py-2 rounded-xl border border-black/15 text-xs font-semibold"
+                      >
+                        <option value="">Select rider to redeliver...</option>
+                        {approvedRiders.map((r) => (
                           <option key={r.userId} value={r.userId}>
                             {r.fullName} ({r.isOnline ? 'Online' : 'Offline'})
+                            {r.userId === del.riderId ? ' — Same rider' : ''}
                           </option>
                         ))}
-                    </select>
-                    <button
-                      type="button"
-                      disabled={!reassignTargets[del.id] || reassignMutation.isPending}
-                      onClick={() =>
-                        reassignMutation.mutate({
-                          deliveryId: del.id,
-                          riderId: reassignTargets[del.id],
-                        })
-                      }
-                      className="px-4 py-2 rounded-xl bg-[#141414] text-[#94C83D] text-xs font-bold disabled:opacity-40"
-                    >
-                      Reassign Order
-                    </button>
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!reassignTargets[del.id] || reassignMutation.isPending}
+                        onClick={() =>
+                          reassignMutation.mutate({
+                            deliveryId: del.id,
+                            riderId: reassignTargets[del.id],
+                          })
+                        }
+                        className="px-4 py-2 rounded-xl bg-[#141414] text-[#94C83D] text-xs font-bold disabled:opacity-40"
+                      >
+                        {reassignMutation.isPending ? 'Assigning...' : isReturned ? 'Redeliver Order' : 'Reassign Order'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
