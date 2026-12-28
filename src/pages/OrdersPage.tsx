@@ -22,9 +22,11 @@ export function OrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialStatus = (searchParams.get('status') as 'All' | OrderStatus) || 'All';
+  const initialPayment = searchParams.get('payment') === 'needs_refund' ? 'needs_refund' : 'all';
   const initialQ = searchParams.get('q') || '';
 
   const [statusFilter, setStatusFilter] = useState<'All' | OrderStatus>(initialStatus);
+  const [paymentFilter, setPaymentFilter] = useState<'all' | 'needs_refund'>(initialPayment);
   const [search, setSearch] = useState(initialQ);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -44,15 +46,17 @@ export function OrdersPage() {
   });
 
   const orders = ordersQuery.data || [];
+  const needsRefundCount = orders.filter((o) => o.paymentStatus === 'needs_refund').length;
   const filtered = orders.filter((order) => {
     const matchesStatus = statusFilter === 'All' || order.status === statusFilter;
+    const matchesPayment = paymentFilter === 'all' || order.paymentStatus === 'needs_refund';
     const q = search.trim().toLowerCase();
     const matchesQuery =
       !q ||
       order.id.toLowerCase().includes(q) ||
       (order.deliveryAddress?.fullName || '').toLowerCase().includes(q) ||
       (order.paymentReference || '').toLowerCase().includes(q);
-    return matchesStatus && matchesQuery;
+    return matchesStatus && matchesPayment && matchesQuery;
   });
 
   const handleStatusTab = (tab: 'All' | OrderStatus) => {
@@ -60,6 +64,14 @@ export function OrdersPage() {
     const next = new URLSearchParams(searchParams);
     if (tab === 'All') next.delete('status');
     else next.set('status', tab);
+    setSearchParams(next);
+  };
+
+  const handlePaymentFilter = (nextVal: 'all' | 'needs_refund') => {
+    setPaymentFilter(nextVal);
+    const next = new URLSearchParams(searchParams);
+    if (nextVal === 'all') next.delete('payment');
+    else next.set('payment', nextVal);
     setSearchParams(next);
   };
 
@@ -83,6 +95,34 @@ export function OrdersPage() {
           <span>{expireMutation.isPending ? 'Expiring...' : 'Expire Stale Unpaid (30m+)'}</span>
         </button>
       </div>
+
+      {needsRefundCount > 0 && (
+        <div className="p-3.5 rounded-xl bg-orange-50 border border-orange-300 text-orange-950 text-xs font-semibold flex flex-wrap items-center justify-between gap-3">
+          <span>
+            {needsRefundCount} order(s) have payment status <strong>Needs Refund</strong> (cancelled
+            paid order or late Paystack charge).
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const nextPayment = paymentFilter === 'needs_refund' ? 'all' : 'needs_refund';
+              setPaymentFilter(nextPayment);
+              const next = new URLSearchParams(searchParams);
+              if (nextPayment === 'all') {
+                next.delete('payment');
+              } else {
+                setStatusFilter('All');
+                next.delete('status');
+                next.set('payment', nextPayment);
+              }
+              setSearchParams(next);
+            }}
+            className="px-3 py-1.5 rounded-lg bg-orange-900 text-white hover:bg-orange-950 transition-colors"
+          >
+            {paymentFilter === 'needs_refund' ? 'Show All Payments' : 'Filter Needs Refund'}
+          </button>
+        </div>
+      )}
 
       {toast && (
         <div className="p-3.5 rounded-xl bg-[#94C83D]/20 border border-[#94C83D] text-sm font-semibold">
@@ -108,6 +148,19 @@ export function OrdersPage() {
                 {tab}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() =>
+                handlePaymentFilter(paymentFilter === 'needs_refund' ? 'all' : 'needs_refund')
+              }
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                paymentFilter === 'needs_refund'
+                  ? 'bg-orange-900 text-white border-orange-900'
+                  : 'bg-orange-50 text-orange-900 border-orange-200 hover:bg-orange-100'
+              }`}
+            >
+              Needs Refund ({needsRefundCount})
+            </button>
           </div>
 
           <div className="relative w-full md:w-72">
@@ -139,7 +192,15 @@ export function OrdersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-black/5">
-              {filtered.length === 0 ? (
+              {ordersQuery.isError ? (
+                <tr>
+                  <td colSpan={7} className="px-6 py-10 text-center text-sm text-rose-700">
+                    {ordersQuery.error instanceof Error
+                      ? ordersQuery.error.message
+                      : 'Failed to load orders.'}
+                  </td>
+                </tr>
+              ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-6 py-10 text-center text-sm text-black/50">
                     No matching orders found.

@@ -159,6 +159,13 @@ export function OrderDetailPage() {
         </div>
       </div>
 
+      {currentStatus === 'Cancelled' && order.paymentStatus === 'paid' && (
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold">
+          Cancelling a paid order will automatically flag its payment status as{' '}
+          <strong>Needs Refund</strong> for manual customer refund processing.
+        </div>
+      )}
+
       {feedback && (
         <div
           className={`p-3.5 rounded-xl border text-sm font-semibold ${
@@ -168,6 +175,25 @@ export function OrderDetailPage() {
           }`}
         >
           {feedback.text}
+        </div>
+      )}
+
+      {order.paymentStatus === 'needs_refund' && (
+        <div className="bg-orange-50 border border-orange-300 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-extrabold text-orange-950">Refund Required</h2>
+            <p className="text-xs text-orange-900/85 mt-0.5">
+              This order received a payment of <strong>{formatNaira(order.total)}</strong> that requires
+              a customer refund (e.g. cancelled paid order or late Paystack charge on an expired order).
+              {order.paymentReference ? (
+                <>
+                  {' '}
+                  Ref: <span className="font-mono font-semibold">{order.paymentReference}</span>
+                </>
+              ) : null}
+            </p>
+          </div>
+          <PaymentStatusBadge status={order.paymentStatus} />
         </div>
       )}
 
