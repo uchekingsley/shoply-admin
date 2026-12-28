@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, Mail, Sparkles, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { isValidEmailOrNigerianPhone } from '../lib/validation';
 
 export function LoginPage() {
   const { login, enterDemoMode } = useAuth();
@@ -15,9 +16,18 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    const cleanIdentifier = identifier.trim();
+    if (!isValidEmailOrNigerianPhone(cleanIdentifier)) {
+      setError('Enter a valid email address or Nigerian phone number.');
+      return;
+    }
+    if (!password) {
+      setError('Password is required.');
+      return;
+    }
     setLoading(true);
     try {
-      await login(identifier.trim(), password);
+      await login(cleanIdentifier, password);
       navigate('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in.');

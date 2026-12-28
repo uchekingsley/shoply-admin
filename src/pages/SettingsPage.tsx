@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Server, CheckCircle2, AlertCircle, LogOut, ShieldPlus, Users } from 'lucide-react';
 import { adminApi } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { isValidEmail } from '../lib/validation';
 
 export function SettingsPage() {
   const { user, demoMode, logout } = useAuth();
@@ -68,10 +69,25 @@ export function SettingsPage() {
   const handleCreateStaff = (e: React.FormEvent) => {
     e.preventDefault();
     setStaffNotice(null);
+    const firstName = staffFirstName.trim();
+    const lastName = staffLastName.trim();
+    const email = staffEmail.trim();
+    if (firstName.length < 2 || lastName.length < 2) {
+      setStaffNotice({ ok: false, text: 'First and last name must be at least 2 characters.' });
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setStaffNotice({ ok: false, text: 'Please enter a valid work email address.' });
+      return;
+    }
+    if (staffPassword.length < 6) {
+      setStaffNotice({ ok: false, text: 'Initial password must be at least 6 characters.' });
+      return;
+    }
     createStaffMutation.mutate({
-      firstName: staffFirstName.trim(),
-      lastName: staffLastName.trim(),
-      email: staffEmail.trim(),
+      firstName,
+      lastName,
+      email,
       password: staffPassword,
     });
   };

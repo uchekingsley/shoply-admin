@@ -55,26 +55,75 @@ const demoStore = {
   riders: structuredClone(DEMO_RIDERS),
 };
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+let unauthorizedHandler: (() => void) | null = null;
+let handling401 = false;
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler;
+  handling401 = false;
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit & { timeoutMs?: number } = {}
+): Promise<T> {
+  const { timeoutMs = 60000, signal: callerSignal, ...rest } = options;
   const token = localStorage.getItem(STORAGE_KEYS.token);
-  const headers = new Headers(options.headers || {});
-  if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
+  const headers = new Headers(rest.headers || {});
+  if (
+    rest.body !== undefined &&
+    !headers.has('Content-Type') &&
+    !(rest.body instanceof FormData)
+  ) {
     headers.set('Content-Type', 'application/json');
   }
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const res = await fetch(`${getApiBaseUrl()}${path}`, {
-    ...options,
-    headers,
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+  const controller = new AbortController();
+  let timedOut = false;
+  const onCallerAbort = () => controller.abort();
+  if (callerSignal) {
+    if (callerSignal.aborted) controller.abort();
+    else callerSignal.addEventListener('abort', onCallerAbort, { once: true });
   }
-  return data as T;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  try {
+    const res = await fetch(`${getApiBaseUrl()}${path}`, {
+      ...rest,
+      headers,
+      signal: controller.signal,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401 && token && unauthorizedHandler && !handling401) {
+        handling401 = true;
+        unauthorizedHandler();
+        setTimeout(() => {
+          handling401 = false;
+        }, 500);
+      }
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
+    return data as T;
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError' && timedOut) {
+      throw new Error('Server is waking up or network is slow. Please try again.');
+    }
+    if (err instanceof TypeError) {
+      throw new Error('Unable to reach Shoply API. Please check your connection and try again.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    callerSignal?.removeEventListener('abort', onCallerAbort);
+  }
 }
 
 export const adminApi = {
@@ -129,6 +178,7 @@ export const adminApi = {
         Shipped: 2,
         'In Transit': 3,
         Delivered: 4,
+        'Return Requested': 4,
         Cancelled: 1,
       };
       demoStore.orders[idx] = {
