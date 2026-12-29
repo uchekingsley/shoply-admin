@@ -37,6 +37,19 @@ export function OrderDetailPage() {
     queryFn: adminApi.listRiders,
   });
 
+  const activeDeliveriesQuery = useQuery({
+    queryKey: ['admin-active-deliveries'],
+    queryFn: () => adminApi.listDeliveries('assigned,accepted,picked_up,in_transit'),
+  });
+
+  const activeStopsByRider = (activeDeliveriesQuery.data || []).reduce<Record<string, number>>(
+    (acc, del) => {
+      acc[del.riderId] = (acc[del.riderId] || 0) + 1;
+      return acc;
+    },
+    {}
+  );
+
   const returnPhotosQuery = useQuery({
     queryKey: ['order-return-photos', id],
     queryFn: () => adminApi.getOrderReturnPhotos(id!),
@@ -58,6 +71,7 @@ export function OrderDetailPage() {
       return adminApi.assignRider(id!, selectedRiderId, parsedFee);
     },
     onSuccess: (delivery) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-active-deliveries'] });
       setAssignedPin(delivery.deliveryPin || null);
       setFeedback({ ok: true, text: `Rider assigned! Customer delivery PIN: ${delivery.deliveryPin}` });
     },
@@ -380,12 +394,22 @@ export function OrderDetailPage() {
               className="w-full px-3 py-2 rounded-xl border border-black/15 text-xs font-semibold outline-none focus:border-[#94C83D]"
             >
               <option value="">Select approved rider...</option>
-              {approvedRiders.map((r) => (
-                <option key={r.userId} value={r.userId}>
-                  {r.fullName} ({r.vehicleType} • {r.isOnline ? 'Online' : 'Offline'})
-                </option>
-              ))}
+              {approvedRiders.map((r) => {
+                const count = activeStopsByRider[r.userId] || 0;
+                const loadLabel = count >= 4 ? `${count}/4 FULL` : `${count}/4 stops`;
+                return (
+                  <option key={r.userId} value={r.userId}>
+                    {r.fullName} ({r.vehicleType} • {r.isOnline ? 'Online' : 'Offline'} • {loadLabel})
+                  </option>
+                );
+              })}
             </select>
+            {selectedRiderId && (activeStopsByRider[selectedRiderId] || 0) >= 4 && (
+              <p className="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                This rider already has {activeStopsByRider[selectedRiderId]} active stops. Consider
+                assigning a rider with lighter load so deliveries stay on time.
+              </p>
+            )}
             <input
               type="number"
               min={0}

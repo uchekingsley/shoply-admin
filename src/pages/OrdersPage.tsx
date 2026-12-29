@@ -27,6 +27,7 @@ export function OrdersPage() {
 
   const [statusFilter, setStatusFilter] = useState<'All' | OrderStatus>(initialStatus);
   const [paymentFilter, setPaymentFilter] = useState<'all' | 'needs_refund'>(initialPayment);
+  const [areaFilter, setAreaFilter] = useState<string>('all');
   const [search, setSearch] = useState(initialQ);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -47,16 +48,27 @@ export function OrdersPage() {
 
   const orders = ordersQuery.data || [];
   const needsRefundCount = orders.filter((o) => o.paymentStatus === 'needs_refund').length;
+  const areaCounts = orders.reduce<Record<string, number>>((acc, o) => {
+    const area = (o.deliveryAddress?.cityOrLga || '').trim();
+    if (area) acc[area] = (acc[area] || 0) + 1;
+    return acc;
+  }, {});
+  const areaOptions = Object.entries(areaCounts).sort((a, b) => b[1] - a[1]);
+
   const filtered = orders.filter((order) => {
     const matchesStatus = statusFilter === 'All' || order.status === statusFilter;
     const matchesPayment = paymentFilter === 'all' || order.paymentStatus === 'needs_refund';
+    const matchesArea =
+      areaFilter === 'all' ||
+      (order.deliveryAddress?.cityOrLga || '').trim().toLowerCase() === areaFilter.toLowerCase();
     const q = search.trim().toLowerCase();
     const matchesQuery =
       !q ||
       order.id.toLowerCase().includes(q) ||
       (order.deliveryAddress?.fullName || '').toLowerCase().includes(q) ||
+      (order.deliveryAddress?.cityOrLga || '').toLowerCase().includes(q) ||
       (order.paymentReference || '').toLowerCase().includes(q);
-    return matchesStatus && matchesPayment && matchesQuery;
+    return matchesStatus && matchesPayment && matchesArea && matchesQuery;
   });
 
   const handleStatusTab = (tab: 'All' | OrderStatus) => {
@@ -163,15 +175,31 @@ export function OrdersPage() {
             </button>
           </div>
 
-          <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-black/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by ID, customer, ref..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F4F5F2] border border-transparent focus:border-[#94C83D] focus:bg-white outline-none"
-            />
+          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+            {areaOptions.length > 0 && (
+              <select
+                value={areaFilter}
+                onChange={(e) => setAreaFilter(e.target.value)}
+                className="px-3 py-2 text-xs font-semibold rounded-xl bg-[#F4F5F2] border border-transparent focus:border-[#94C83D] focus:bg-white outline-none"
+              >
+                <option value="all">All Areas ({orders.length})</option>
+                {areaOptions.map(([area, count]) => (
+                  <option key={area} value={area}>
+                    {area} ({count})
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="relative w-full md:w-72">
+              <Search className="w-4 h-4 text-black/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Filter by ID, customer, area, ref..."
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F4F5F2] border border-transparent focus:border-[#94C83D] focus:bg-white outline-none"
+              />
+            </div>
           </div>
         </div>
       </div>
