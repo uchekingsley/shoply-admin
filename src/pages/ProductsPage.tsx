@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Edit3, AlertTriangle } from 'lucide-react';
 import { adminApi, formatNaira } from '../lib/api';
+import { AppColors } from '../lib/theme';
 
 export function ProductsPage() {
   const navigate = useNavigate();
@@ -57,7 +58,7 @@ export function ProductsPage() {
         <button
           type="button"
           onClick={() => navigate('/products/new')}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#94C83D] text-[#141414] hover:bg-[#7BB026] transition-colors"
+          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] hover:bg-[${AppColors.freshLimeHover}] transition-colors`}
         >
           <Plus className="w-4 h-4" />
           <span>Add Product</span>
@@ -70,7 +71,7 @@ export function ProductsPage() {
           <select
             value={categoryFilter}
             onChange={(e) => setFilterParam('category', e.target.value)}
-            className="px-3.5 py-2 rounded-xl bg-[#F4F5F2] text-xs font-semibold outline-none focus:ring-2 focus:ring-[#94C83D]"
+            className={`px-3.5 py-2 rounded-xl bg-[${AppColors.surface}] text-xs font-semibold outline-none focus:ring-2 focus:ring-[${AppColors.freshLime}]`}
           >
             <option value="all">All Categories</option>
             {categories.map((c) => (
@@ -88,7 +89,7 @@ export function ProductsPage() {
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
               stockFilter === 'low_stock'
                 ? 'bg-rose-600 text-white'
-                : 'bg-[#F4F5F2] text-black/75 hover:bg-black/10'
+                : 'bg-[${AppColors.surface}] text-black/75 hover:bg-black/10'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -103,7 +104,7 @@ export function ProductsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products or brands..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F4F5F2] border border-transparent focus:border-[#94C83D] focus:bg-white outline-none"
+            className={`w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[${AppColors.surface}] border border-transparent focus:border-[${AppColors.freshLime}] focus:bg-white outline-none`}
           />
         </div>
       </div>
@@ -122,9 +123,9 @@ export function ProductsPage() {
               <div
                 key={product.id}
                 onClick={() => navigate(`/products/${product.id}`)}
-                className="bg-white rounded-2xl border border-black/5 shadow-sm hover:border-[#94C83D] hover:shadow-md transition-all cursor-pointer overflow-hidden flex flex-col"
+                className={`bg-white rounded-2xl border border-black/5 shadow-sm hover:border-[${AppColors.freshLime}] hover:shadow-md transition-all cursor-pointer overflow-hidden flex flex-col`}
               >
-                <div className="h-44 bg-[#F4F5F2] relative overflow-hidden">
+                <div className={`h-44 bg-[${AppColors.surface}] relative overflow-hidden`}>
                   {product.images[0] ? (
                     <img
                       src={product.images[0]}
@@ -172,7 +173,7 @@ export function ProductsPage() {
                         e.stopPropagation();
                         navigate(`/products/${product.id}`);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F4F5F2] hover:bg-[#94C83D] transition-colors"
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[${AppColors.surface}] hover:bg-[${AppColors.freshLime}] transition-colors`}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Edit</span>

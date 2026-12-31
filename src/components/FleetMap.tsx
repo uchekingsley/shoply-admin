@@ -3,6 +3,7 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapPin, Radio } from 'lucide-react';
 import type { RiderProfile } from '../types/admin';
+import { AppColors } from '../lib/theme';
 
 interface FleetMapProps {
   riders: RiderProfile[];
@@ -34,7 +35,7 @@ export function FleetMap({ riders }: FleetMapProps) {
     for (const rider of ridersWithCoords) {
       const el = document.createElement('div');
       el.className = 'w-4 h-4 rounded-full border-2 border-white shadow';
-      el.style.backgroundColor = rider.isOnline ? '#94C83D' : '#6B7280';
+      el.style.backgroundColor = rider.isOnline ? AppColors.freshLime : AppColors.offline;
 
       const popupContent = document.createElement('div');
       popupContent.style.fontFamily = 'sans-serif';
@@ -66,9 +67,9 @@ export function FleetMap({ riders }: FleetMapProps) {
 
   if (!token) {
     return (
-      <div className="bg-[#141414] text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className={`bg-[${AppColors.obsidian}] text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#94C83D]">
+          <div className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[${AppColors.freshLime}]`}>
             <Radio className="w-3.5 h-3.5" />
             <span>Mapbox Live Fleet Tracking</span>
           </div>
@@ -76,7 +77,7 @@ export function FleetMap({ riders }: FleetMapProps) {
             {onlineCount} online rider(s) • {ridersWithCoords.length} with active GPS coordinates.
           </p>
           <p className="text-xs text-white/50">
-            Set <code className="text-[#94C83D]">VITE_MAPBOX_TOKEN</code> to render interactive Mapbox GL tiles.
+            Set <code className={`text-[${AppColors.freshLime}]`}>VITE_MAPBOX_TOKEN</code> to render interactive Mapbox GL tiles.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -85,7 +86,7 @@ export function FleetMap({ riders }: FleetMapProps) {
               key={r.id}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-xs"
             >
-              <MapPin className="w-3.5 h-3.5 text-[#94C83D]" />
+              <MapPin className={`w-3.5 h-3.5 text-[${AppColors.freshLime}]`} />
               <span>
                 {r.fullName || 'Rider'} ({r.currentLat?.toFixed(3)}, {r.currentLng?.toFixed(3)})
               </span>
@@ -98,9 +99,9 @@ export function FleetMap({ riders }: FleetMapProps) {
 
   return (
     <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
-      <div className="px-5 py-3 bg-[#141414] text-white flex items-center justify-between text-xs font-semibold">
+      <div className={`px-5 py-3 bg-[${AppColors.obsidian}] text-white flex items-center justify-between text-xs font-semibold`}>
         <span>Mapbox Live Rider Fleet ({onlineCount} online)</span>
-        <span className="text-[#94C83D]">{ridersWithCoords.length} GPS pins active</span>
+        <span className={`text-[${AppColors.freshLime}]`}>{ridersWithCoords.length} GPS pins active</span>
       </div>
       <div ref={containerRef} className="w-full h-72" />
     </div>

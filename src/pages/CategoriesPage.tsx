@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Plus, ArrowRight, FolderTree } from 'lucide-react';
 import { adminApi } from '../lib/api';
+import { AppColors } from '../lib/theme';
 
 export function CategoriesPage() {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ export function CategoriesPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Computing & Laptops"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
           <div>
@@ -72,13 +73,13 @@ export function CategoriesPage() {
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="computing-laptops"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm font-mono outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm font-mono outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#94C83D] text-[#141414] font-semibold text-xs hover:bg-[#7BB026] disabled:opacity-50"
+            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] font-semibold text-xs hover:bg-[${AppColors.freshLimeHover}] disabled:opacity-50`}
           >
             <Plus className="w-4 h-4" />
             <span>{createMutation.isPending ? 'Creating...' : 'Create Category'}</span>
@@ -91,10 +92,10 @@ export function CategoriesPage() {
               key={cat.id}
               type="button"
               onClick={() => navigate(`/products?category=${encodeURIComponent(cat.id)}`)}
-              className="text-left bg-white rounded-2xl p-5 border border-black/5 shadow-sm hover:border-[#94C83D] hover:shadow-md transition-all flex items-center justify-between gap-3"
+              className={`text-left bg-white rounded-2xl p-5 border border-black/5 shadow-sm hover:border-[${AppColors.freshLime}] hover:shadow-md transition-all flex items-center justify-between gap-3`}
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="p-2.5 rounded-xl bg-[#F4F5F2] text-[#141414] shrink-0">
+                <div className={`p-2.5 rounded-xl bg-[${AppColors.surface}] text-[${AppColors.obsidian}] shrink-0`}>
                   <FolderTree className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">

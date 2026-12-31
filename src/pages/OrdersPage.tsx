@@ -5,6 +5,7 @@ import { Search, Clock, ChevronRight } from 'lucide-react';
 import { adminApi, formatNaira } from '../lib/api';
 import type { OrderStatus } from '../types/admin';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge';
+import { AppColors } from '../lib/theme';
 
 const STATUS_TABS: Array<'All' | OrderStatus> = [
   'All',
@@ -137,7 +138,7 @@ export function OrdersPage() {
       )}
 
       {toast && (
-        <div className="p-3.5 rounded-xl bg-[#94C83D]/20 border border-[#94C83D] text-sm font-semibold">
+        <div className={`p-3.5 rounded-xl bg-[${AppColors.freshLime}]/20 border border-[${AppColors.freshLime}] text-sm font-semibold`}>
           {toast}
         </div>
       )}
@@ -153,8 +154,8 @@ export function OrdersPage() {
                 onClick={() => handleStatusTab(tab)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                   statusFilter === tab
-                    ? 'bg-[#141414] text-white'
-                    : 'bg-[#F4F5F2] text-black/70 hover:bg-black/10'
+                    ? 'bg-[${AppColors.obsidian}] text-white'
+                    : 'bg-[${AppColors.surface}] text-black/70 hover:bg-black/10'
                 }`}
               >
                 {tab}
@@ -180,7 +181,7 @@ export function OrdersPage() {
               <select
                 value={areaFilter}
                 onChange={(e) => setAreaFilter(e.target.value)}
-                className="px-3 py-2 text-xs font-semibold rounded-xl bg-[#F4F5F2] border border-transparent focus:border-[#94C83D] focus:bg-white outline-none"
+                className={`px-3 py-2 text-xs font-semibold rounded-xl bg-[${AppColors.surface}] border border-transparent focus:border-[${AppColors.freshLime}] focus:bg-white outline-none`}
               >
                 <option value="all">All Areas ({orders.length})</option>
                 {areaOptions.map(([area, count]) => (
@@ -197,7 +198,7 @@ export function OrdersPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter by ID, customer, area, ref..."
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F4F5F2] border border-transparent focus:border-[#94C83D] focus:bg-white outline-none"
+                className={`w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[${AppColors.surface}] border border-transparent focus:border-[${AppColors.freshLime}] focus:bg-white outline-none`}
               />
             </div>
           </div>
@@ -208,7 +209,7 @@ export function OrdersPage() {
       <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F4F5F2] text-xs font-semibold text-black/60">
+            <thead className={`bg-[${AppColors.surface}] text-xs font-semibold text-black/60`}>
               <tr>
                 <th className="px-6 py-3.5">Order ID</th>
                 <th className="px-6 py-3.5">Customer &amp; City</th>
@@ -239,7 +240,7 @@ export function OrdersPage() {
                   <tr
                     key={order.id}
                     onClick={() => navigate(`/orders/${order.id}`)}
-                    className="hover:bg-[#F4F5F2]/70 cursor-pointer transition-colors"
+                    className={`hover:bg-[${AppColors.surface}]/70 cursor-pointer transition-colors`}
                   >
                     <td className="px-6 py-4 font-bold">{order.id}</td>
                     <td className="px-6 py-4">
@@ -265,7 +266,7 @@ export function OrdersPage() {
                           e.stopPropagation();
                           navigate(`/orders/${order.id}`);
                         }}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F5F2] hover:bg-[#94C83D] transition-colors"
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[${AppColors.surface}] hover:bg-[${AppColors.freshLime}] transition-colors`}
                       >
                         <span>Manage</span>
                         <ChevronRight className="w-3.5 h-3.5" />

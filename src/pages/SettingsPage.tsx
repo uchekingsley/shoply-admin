@@ -4,6 +4,7 @@ import { Server, CheckCircle2, AlertCircle, LogOut, ShieldPlus, Users } from 'lu
 import { adminApi } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { isValidEmail } from '../lib/validation';
+import { AppColors } from '../lib/theme';
 
 export function SettingsPage() {
   const { user, demoMode, logout } = useAuth();
@@ -108,12 +109,12 @@ export function SettingsPage() {
           className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-4"
         >
           <h2 className="text-base font-bold flex items-center gap-2">
-            <ShieldPlus className="w-4 h-4 text-[#5d8a14]" />
+            <ShieldPlus className={`w-4 h-4 text-[${AppColors.limeText}]`} />
             <span>Add Admin Account</span>
           </h2>
           <p className="text-xs text-black/55">
-            Creates a new <code className="font-mono bg-[#F4F5F2] px-1 rounded">role=&quot;admin&quot;</code> user via{' '}
-            <code className="font-mono bg-[#F4F5F2] px-1 rounded">POST /api/admin/staff</code>.
+            Creates a new <code className={`font-mono bg-[${AppColors.surface}] px-1 rounded`}>role=&quot;admin&quot;</code> user via{' '}
+            <code className={`font-mono bg-[${AppColors.surface}] px-1 rounded`}>POST /api/admin/staff</code>.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -127,7 +128,7 @@ export function SettingsPage() {
                 value={staffFirstName}
                 onChange={(e) => setStaffFirstName(e.target.value)}
                 placeholder="Emeka"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+                className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
 
@@ -141,7 +142,7 @@ export function SettingsPage() {
                 value={staffLastName}
                 onChange={(e) => setStaffLastName(e.target.value)}
                 placeholder="Nwankwo"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+                className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
           </div>
@@ -156,7 +157,7 @@ export function SettingsPage() {
               value={staffEmail}
               onChange={(e) => setStaffEmail(e.target.value)}
               placeholder="ops@shoply.ng"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
@@ -171,14 +172,14 @@ export function SettingsPage() {
               value={staffPassword}
               onChange={(e) => setStaffPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
           <button
             type="submit"
             disabled={createStaffMutation.isPending}
-            className="w-full px-4 py-2.5 rounded-xl bg-[#94C83D] text-[#141414] text-xs font-semibold hover:bg-[#7BB026] disabled:opacity-50"
+            className={`w-full px-4 py-2.5 rounded-xl bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] text-xs font-semibold hover:bg-[${AppColors.freshLimeHover}] disabled:opacity-50`}
           >
             {createStaffMutation.isPending ? 'Creating Admin...' : 'Create Admin Account'}
           </button>
@@ -198,7 +199,7 @@ export function SettingsPage() {
 
         <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-4">
           <h2 className="text-base font-bold flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#5d8a14]" />
+            <Users className={`w-4 h-4 text-[${AppColors.limeText}]`} />
             <span>Active Admins ({staffQuery.data?.length ?? 0})</span>
           </h2>
           <div className="divide-y divide-black/5">
@@ -208,7 +209,7 @@ export function SettingsPage() {
                   <p className="text-sm font-bold truncate">{admin.fullName}</p>
                   <p className="text-xs text-black/55 truncate">{admin.email || admin.phoneNumber}</p>
                 </div>
-                <span className="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#94C83D]/20 text-[#3a5a0a]">
+                <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[${AppColors.freshLime}]/20 text-[${AppColors.limeTextDark}]`}>
                   admin
                 </span>
               </div>
@@ -222,7 +223,7 @@ export function SettingsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold flex items-center gap-2">
-              <Server className="w-4 h-4 text-[#5d8a14]" />
+              <Server className={`w-4 h-4 text-[${AppColors.limeText}]`} />
               <span>Backend API Status</span>
             </h2>
             <p className="text-xs text-black/55 mt-0.5">
@@ -234,7 +235,7 @@ export function SettingsPage() {
             type="button"
             onClick={handleCheckHealth}
             disabled={checking}
-            className="px-4 py-2.5 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-[#2a2a2a] disabled:opacity-50"
+            className={`px-4 py-2.5 rounded-xl bg-[${AppColors.obsidian}] text-white text-xs font-semibold hover:bg-[${AppColors.obsidianHover}] disabled:opacity-50`}
           >
             {checking ? 'Pinging /api/health...' : 'Test Backend Health'}
           </button>
@@ -263,7 +264,7 @@ export function SettingsPage() {
         <div>
           <h2 className="text-base font-bold">Active Admin Session</h2>
           <p className="text-xs text-black/60 mt-1">
-            Signed in as <span className="font-semibold text-[#141414]">{user?.fullName}</span> (
+            Signed in as <span className={`font-semibold text-[${AppColors.obsidian}]`}>{user?.fullName}</span> (
             {demoMode ? 'Interactive Demo Mode' : 'Live API JWT'})
           </p>
         </div>

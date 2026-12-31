@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { adminApi, formatNaira } from '../lib/api';
 import type { RiderPayoutItem, RiderPayoutStatus } from '../types/admin';
+import { AppColors } from '../lib/theme';
 
 const PAYOUT_STATUS_TABS: Array<'all' | RiderPayoutStatus> = [
   'all',
@@ -241,7 +242,7 @@ export function PayoutsAuditPanel() {
             <div
               className={`p-2.5 rounded-xl ${
                 reconcileQuery.isLoading
-                  ? 'bg-[#F4F5F2] text-black/50'
+                  ? 'bg-[${AppColors.surface}] text-black/50'
                   : reconcile?.healthy
                   ? 'bg-emerald-50 text-emerald-700'
                   : 'bg-rose-50 text-rose-700'
@@ -290,7 +291,7 @@ export function PayoutsAuditPanel() {
               type="button"
               onClick={() => reconcileQuery.refetch()}
               disabled={reconcileQuery.isFetching}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F4F5F2] text-black/80 hover:bg-black/10 disabled:opacity-50"
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[${AppColors.surface}] text-black/80 hover:bg-black/10 disabled:opacity-50`}
             >
               {reconcileQuery.isFetching ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -303,7 +304,7 @@ export function PayoutsAuditPanel() {
               type="button"
               onClick={() => sweepMutation.mutate()}
               disabled={sweepMutation.isPending}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#141414] text-[#94C83D] hover:bg-black/85 disabled:opacity-50"
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[${AppColors.obsidian}] text-[${AppColors.freshLime}] hover:bg-black/85 disabled:opacity-50`}
             >
               {sweepMutation.isPending ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -399,8 +400,8 @@ export function PayoutsAuditPanel() {
                 onClick={() => setStatusFilter(tab)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors ${
                   statusFilter === tab
-                    ? 'bg-[#141414] text-white'
-                    : 'bg-[#F4F5F2] text-black/70 hover:bg-black/10'
+                    ? 'bg-[${AppColors.obsidian}] text-white'
+                    : 'bg-[${AppColors.surface}] text-black/70 hover:bg-black/10'
                 }`}
               >
                 {tab} ({count})
@@ -412,7 +413,7 @@ export function PayoutsAuditPanel() {
           type="button"
           onClick={() => payoutsQuery.refetch()}
           disabled={payoutsQuery.isFetching}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F4F5F2] text-black/75 hover:bg-black/10 disabled:opacity-50"
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[${AppColors.surface}] text-black/75 hover:bg-black/10 disabled:opacity-50`}
         >
           {payoutsQuery.isFetching ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -427,7 +428,7 @@ export function PayoutsAuditPanel() {
       <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F4F5F2] text-xs font-semibold text-black/60">
+            <thead className={`bg-[${AppColors.surface}] text-xs font-semibold text-black/60`}>
               <tr>
                 <th className="px-5 py-3.5">Rider</th>
                 <th className="px-5 py-3.5">Bank Account</th>
@@ -472,7 +473,7 @@ export function PayoutsAuditPanel() {
                     typeof p.netAmount === 'number' ? p.netAmount : Math.max(p.amount - p.fee, 0);
                   const reason = p.failureReason || p.rejectionReason;
                   return (
-                    <tr key={p.id} className="hover:bg-[#F4F5F2]/40 align-top">
+                    <tr key={p.id} className={`hover:bg-[${AppColors.surface}]/40 align-top`}>
                       <td className="px-5 py-4">
                         <p className="font-bold">{p.riderName || p.riderId}</p>
                         <p className="text-xs text-black/55">{p.riderEmail || ''}</p>
@@ -500,7 +501,7 @@ export function PayoutsAuditPanel() {
                       <td className="px-5 py-4 text-xs space-y-0.5 whitespace-nowrap">
                         <p className="text-black/70">Gross: {formatNaira(p.amount)}</p>
                         <p className="text-black/50">Fee: {formatNaira(p.fee)}</p>
-                        <p className="text-sm font-extrabold text-[#141414]">
+                        <p className={`text-sm font-extrabold text-[${AppColors.obsidian}]`}>
                           Net: {formatNaira(netAmount)}
                         </p>
                       </td>
@@ -508,7 +509,7 @@ export function PayoutsAuditPanel() {
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize border ${
                             PAYOUT_BADGE_STYLES[p.status] ||
-                            'bg-[#F4F5F2] text-black/75 border-black/10'
+                            'bg-[${AppColors.surface}] text-black/75 border-black/10'
                           }`}
                         >
                           {p.status}
@@ -535,7 +536,7 @@ export function PayoutsAuditPanel() {
                                     : undefined
                                 }
                                 onClick={() => approveMutation.mutate(p.id)}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#94C83D] text-[#141414] hover:bg-[#7BB026] disabled:opacity-50"
+                                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] hover:bg-[${AppColors.freshLimeHover}] disabled:opacity-50`}
                               >
                                 {rowAction === 'approve' ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -629,7 +630,7 @@ export function PayoutsAuditPanel() {
               </div>
             )}
 
-            <p className="text-xs text-black/65 bg-[#F4F5F2] rounded-xl p-3">
+            <p className={`text-xs text-black/65 bg-[${AppColors.surface}] rounded-xl p-3`}>
               Rejecting this request will refund <strong>{formatNaira(rejectTarget.amount)}</strong>{' '}
               back to the rider&apos;s wallet via an auditable compensating refund transaction.
             </p>
@@ -651,7 +652,7 @@ export function PayoutsAuditPanel() {
                   if (rejectError) setRejectError(null);
                 }}
                 placeholder="e.g. Account name mismatch or flagged suspicious activity"
-                className="w-full px-3 py-2 rounded-xl border border-black/15 text-xs outline-none focus:border-[#94C83D]"
+                className={`w-full px-3 py-2 rounded-xl border border-black/15 text-xs outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
 
@@ -663,7 +664,7 @@ export function PayoutsAuditPanel() {
                   setRejectError(null);
                   setRejectTarget(null);
                 }}
-                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#F4F5F2] text-black/75 hover:bg-black/10 disabled:opacity-40"
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold bg-[${AppColors.surface}] text-black/75 hover:bg-black/10 disabled:opacity-40`}
               >
                 Cancel
               </button>

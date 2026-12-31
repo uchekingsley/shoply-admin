@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Power, Trash2, UploadCloud, ExternalLink } from 'lucide-react';
 import { adminApi } from '../lib/api';
 import type { Banner } from '../types/admin';
+import { AppColors } from '../lib/theme';
 
 const TARGET_PRESETS = [
   { label: 'All Products', value: '/products' },
@@ -120,7 +121,7 @@ export function BannersPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Lagos Tech Flash Sale"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
@@ -133,7 +134,7 @@ export function BannersPage() {
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               placeholder="Up to 25% off Oraimo & Soundcore gear"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
@@ -147,7 +148,7 @@ export function BannersPage() {
                 value={badge}
                 onChange={(e) => setBadge(e.target.value)}
                 placeholder="FLASH DEAL"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+                className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
 
@@ -158,7 +159,7 @@ export function BannersPage() {
               <select
                 value={targetRoute}
                 onChange={(e) => setTargetRoute(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+                className={`w-full px-3 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
               >
                 {TARGET_PRESETS.map((p) => (
                   <option key={p.value} value={p.value}>
@@ -179,11 +180,11 @@ export function BannersPage() {
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="https://..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
-          <label className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#F4F5F2] border border-dashed border-black/20 text-xs font-semibold cursor-pointer hover:bg-black/5">
+          <label className={`flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[${AppColors.surface}] border border-dashed border-black/20 text-xs font-semibold cursor-pointer hover:bg-black/5`}>
             <UploadCloud className="w-4 h-4 text-black/60" />
             <span>{uploading ? 'Uploading to S3...' : 'Upload Banner Image'}</span>
             <input
@@ -198,7 +199,7 @@ export function BannersPage() {
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#94C83D] text-[#141414] font-semibold text-xs hover:bg-[#7BB026] disabled:opacity-50"
+            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] font-semibold text-xs hover:bg-[${AppColors.freshLimeHover}] disabled:opacity-50`}
           >
             <Plus className="w-4 h-4" />
             <span>{createMutation.isPending ? 'Publishing...' : 'Publish Banner'}</span>
@@ -217,7 +218,7 @@ export function BannersPage() {
                 key={banner.id}
                 className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden"
               >
-                <div className="relative h-44 bg-[#141414]">
+                <div className={`relative h-44 bg-[${AppColors.obsidian}]`}>
                   <img
                     src={banner.imageUrl}
                     alt={banner.title}
@@ -225,7 +226,7 @@ export function BannersPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5 flex flex-col justify-end text-white">
                     {banner.badge && (
-                      <span className="w-fit px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#94C83D] text-[#141414] mb-2">
+                      <span className={`w-fit px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] mb-2`}>
                         {banner.badge}
                       </span>
                     )}
@@ -242,7 +243,7 @@ export function BannersPage() {
                     onClick={() =>
                       navigate(banner.targetRoute.startsWith('/') ? banner.targetRoute : '/products')
                     }
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5d8a14] hover:underline"
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold text-[${AppColors.limeText}] hover:underline`}
                   >
                     <span>Open Target ({banner.targetRoute})</span>
                     <ExternalLink className="w-3.5 h-3.5" />

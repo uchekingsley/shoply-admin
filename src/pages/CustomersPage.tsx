@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, MapPin, ShoppingBag } from 'lucide-react';
 import { adminApi } from '../lib/api';
 import type { Customer } from '../types/admin';
+import { AppColors } from '../lib/theme';
 
 export function CustomersPage() {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ export function CustomersPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, email, phone..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-white border border-black/10 focus:border-[#94C83D] outline-none"
+            className={`w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-white border border-black/10 focus:border-[${AppColors.freshLime}] outline-none`}
           />
         </div>
       </div>
@@ -52,7 +53,7 @@ export function CustomersPage() {
       <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F4F5F2] text-xs font-semibold text-black/60">
+            <thead className={`bg-[${AppColors.surface}] text-xs font-semibold text-black/60`}>
               <tr>
                 <th className="px-6 py-3.5">Customer</th>
                 <th className="px-6 py-3.5">Email</th>
@@ -66,13 +67,13 @@ export function CustomersPage() {
                 <tr
                   key={customer.id}
                   onClick={() => setSelected(customer)}
-                  className="hover:bg-[#F4F5F2]/70 cursor-pointer transition-colors"
+                  className={`hover:bg-[${AppColors.surface}]/70 cursor-pointer transition-colors`}
                 >
                   <td className="px-6 py-4 font-bold">{customer.fullName}</td>
                   <td className="px-6 py-4 text-black/70">{customer.email || '—'}</td>
                   <td className="px-6 py-4 text-black/70">{customer.phoneNumber || '—'}</td>
                   <td className="px-6 py-4">
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F4F5F2] capitalize">
+                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[${AppColors.surface}] capitalize`}>
                       {customer.role}
                     </span>
                   </td>
@@ -115,10 +116,10 @@ export function CustomersPage() {
                 selected.addresses.map((addr, i) => (
                   <div
                     key={addr.id || i}
-                    className="p-3.5 rounded-xl bg-[#F4F5F2] text-xs space-y-1"
+                    className={`p-3.5 rounded-xl bg-[${AppColors.surface}] text-xs space-y-1`}
                   >
                     <p className="font-bold flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#5d8a14]" />
+                      <MapPin className={`w-3.5 h-3.5 text-[${AppColors.limeText}]`} />
                       <span>
                         {addr.cityOrLga}, {addr.state}
                       </span>
@@ -137,9 +138,9 @@ export function CustomersPage() {
                 setSelected(null);
                 navigate(`/orders?q=${encodeURIComponent(name)}`);
               }}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-[#2a2a2a]"
+              className={`w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[${AppColors.obsidian}] text-white text-xs font-semibold hover:bg-[${AppColors.obsidianHover}]`}
             >
-              <ShoppingBag className="w-4 h-4 text-[#94C83D]" />
+              <ShoppingBag className={`w-4 h-4 text-[${AppColors.freshLime}]`} />
               <span>View Orders by {selected.fullName}</span>
             </button>
           </div>

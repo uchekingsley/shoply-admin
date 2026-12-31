@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { AppColors } from '../lib/theme';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -51,7 +52,7 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F4F5F2] text-[#141414]">
+    <div className={`min-h-screen flex bg-[${AppColors.surface}] text-[${AppColors.obsidian}]`}>
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -62,7 +63,7 @@ export function Layout() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#141414] text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[${AppColors.obsidian}] text-white flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -75,7 +76,7 @@ export function Layout() {
             }}
             className="flex items-center gap-2.5 text-left"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#94C83D] text-[#141414] flex items-center justify-center font-extrabold text-lg">
+            <div className={`w-9 h-9 rounded-xl bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] flex items-center justify-center font-extrabold text-lg`}>
               S
             </div>
             <div>
@@ -109,7 +110,7 @@ export function Layout() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#94C83D] text-[#141414] font-semibold'
+                      ? 'bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] font-semibold'
                       : 'text-white/75 hover:bg-white/10 hover:text-white'
                   }`
                 }
@@ -130,7 +131,7 @@ export function Layout() {
             }}
             className="w-full flex items-center gap-3 px-2 py-1.5 rounded-xl hover:bg-white/10 transition-colors text-left"
           >
-            <div className="w-9 h-9 rounded-full bg-[#94C83D]/20 text-[#94C83D] flex items-center justify-center font-bold text-sm shrink-0">
+            <div className={`w-9 h-9 rounded-full bg-[${AppColors.freshLime}]/20 text-[${AppColors.freshLime}] flex items-center justify-center font-bold text-sm shrink-0`}>
               {user?.fullName?.charAt(0).toUpperCase() || 'A'}
             </div>
             <div className="min-w-0 flex-1">
@@ -175,7 +176,7 @@ export function Layout() {
                 value={quickSearch}
                 onChange={(e) => setQuickSearch(e.target.value)}
                 placeholder="Search order ID (SHP-...) or product & press Enter"
-                className="w-full pl-10 pr-4 py-2 text-sm bg-[#F4F5F2] border border-transparent focus:border-[#94C83D] focus:bg-white rounded-xl outline-none transition-all"
+                className={`w-full pl-10 pr-4 py-2 text-sm bg-[${AppColors.surface}] border border-transparent focus:border-[${AppColors.freshLime}] focus:bg-white rounded-xl outline-none transition-all`}
               />
             </form>
           </div>
@@ -185,10 +186,10 @@ export function Layout() {
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#94C83D]/20 text-[#141414] border border-[#94C83D]/40 hover:bg-[#94C83D]/30 transition-colors"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[${AppColors.freshLime}]/20 text-[${AppColors.obsidian}] border border-[${AppColors.freshLime}]/40 hover:bg-[${AppColors.freshLime}]/30 transition-colors`}
                 title="Click to switch to Live API login"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#7BB026]" />
+                <Sparkles className={`w-3.5 h-3.5 text-[${AppColors.freshLimeHover}]`} />
                 <span>Demo Mode</span>
               </button>
             )}
@@ -196,7 +197,7 @@ export function Layout() {
             <button
               type="button"
               onClick={() => navigate('/products/new')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#141414] text-white hover:bg-[#2a2a2a] transition-colors"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[${AppColors.obsidian}] text-white hover:bg-[${AppColors.obsidianHover}] transition-colors`}
             >
               + New Product
             </button>

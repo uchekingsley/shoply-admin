@@ -5,6 +5,7 @@ import { Search, ArrowUpRight } from 'lucide-react';
 import { adminApi, formatNaira } from '../lib/api';
 import { PaymentStatusBadge } from '../components/StatusBadge';
 import type { PaymentStatus } from '../types/admin';
+import { AppColors } from '../lib/theme';
 
 export function PaymentsPage() {
   const navigate = useNavigate();
@@ -70,8 +71,8 @@ export function PaymentsPage() {
               onClick={() => setStatusFilter(tab)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors ${
                 statusFilter === tab
-                  ? 'bg-[#141414] text-white'
-                  : 'bg-[#F4F5F2] text-black/70 hover:bg-black/10'
+                  ? 'bg-[${AppColors.obsidian}] text-white'
+                  : 'bg-[${AppColors.surface}] text-black/70 hover:bg-black/10'
               }`}
             >
               {tab}
@@ -86,7 +87,7 @@ export function PaymentsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search reference or order..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[#F4F5F2] outline-none focus:bg-white focus:ring-2 focus:ring-[#94C83D]"
+            className={`w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-[${AppColors.surface}] outline-none focus:bg-white focus:ring-2 focus:ring-[${AppColors.freshLime}]`}
           />
         </div>
       </div>
@@ -94,7 +95,7 @@ export function PaymentsPage() {
       <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F4F5F2] text-xs font-semibold text-black/60">
+            <thead className={`bg-[${AppColors.surface}] text-xs font-semibold text-black/60`}>
               <tr>
                 <th className="px-6 py-3.5">Reference</th>
                 <th className="px-6 py-3.5">Order</th>
@@ -109,7 +110,7 @@ export function PaymentsPage() {
                 <tr
                   key={order.id}
                   onClick={() => navigate(`/orders/${order.id}`)}
-                  className="hover:bg-[#F4F5F2]/70 cursor-pointer transition-colors"
+                  className={`hover:bg-[${AppColors.surface}]/70 cursor-pointer transition-colors`}
                 >
                   <td className="px-6 py-4 font-mono text-xs font-bold">
                     {order.paymentReference || 'Pending'}

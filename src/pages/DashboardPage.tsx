@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { adminApi, formatNaira } from '../lib/api';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge';
+import { AppColors } from '../lib/theme';
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ export function DashboardPage() {
       sub: 'View Paystack settlements',
       icon: TrendingUp,
       to: '/payments',
-      accent: 'bg-[#94C83D]/20 text-[#5d8a14]',
+      accent: 'bg-[${AppColors.freshLime}]/20 text-[${AppColors.limeText}]',
     },
     {
       label: 'Total Orders',
@@ -100,7 +101,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => navigate('/products/new')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#94C83D] text-[#141414] hover:bg-[#7BB026] transition-colors"
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] hover:bg-[${AppColors.freshLimeHover}] transition-colors`}
           >
             <Plus className="w-4 h-4" />
             <span>Add Product</span>
@@ -117,13 +118,13 @@ export function DashboardPage() {
               key={kpi.label}
               type="button"
               onClick={() => navigate(kpi.to)}
-              className="group text-left bg-white rounded-2xl p-5 border border-black/5 shadow-sm hover:border-[#94C83D] hover:shadow-md transition-all"
+              className={`group text-left bg-white rounded-2xl p-5 border border-black/5 shadow-sm hover:border-[${AppColors.freshLime}] hover:shadow-md transition-all`}
             >
               <div className="flex items-start justify-between mb-3">
                 <div className={`p-2.5 rounded-xl ${kpi.accent}`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-black/30 group-hover:text-[#141414] transition-colors" />
+                <ArrowUpRight className={`w-4 h-4 text-black/30 group-hover:text-[${AppColors.obsidian}] transition-colors`} />
               </div>
               <p className="text-xs font-medium text-black/55">{kpi.label}</p>
               <p className="text-2xl font-extrabold tracking-tight mt-1">{kpi.value}</p>
@@ -144,7 +145,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigate('/orders')}
-              className="text-xs font-semibold text-[#5d8a14] hover:underline"
+              className={`text-xs font-semibold text-[${AppColors.limeText}] hover:underline`}
             >
               Open Queue →
             </button>
@@ -164,12 +165,12 @@ export function DashboardPage() {
                     className="w-full text-left group"
                   >
                     <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
-                      <span className="group-hover:text-[#5d8a14] transition-colors">{status}</span>
+                      <span className={`group-hover:text-[${AppColors.limeText}] transition-colors`}>{status}</span>
                       <span>{count} orders</span>
                     </div>
-                    <div className="h-2.5 w-full rounded-full bg-[#F4F5F2] overflow-hidden">
+                    <div className={`h-2.5 w-full rounded-full bg-[${AppColors.surface}] overflow-hidden`}>
                       <div
-                        className="h-full rounded-full bg-[#94C83D] group-hover:bg-[#7BB026] transition-all"
+                        className={`h-full rounded-full bg-[${AppColors.freshLime}] group-hover:bg-[${AppColors.freshLimeHover}] transition-all`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -180,7 +181,7 @@ export function DashboardPage() {
           )}
         </div>
 
-        <div className="bg-[#141414] text-white rounded-2xl p-6 flex flex-col justify-between">
+        <div className={`bg-[${AppColors.obsidian}] text-white rounded-2xl p-6 flex flex-col justify-between`}>
           <div>
             <h2 className="text-base font-bold mb-1">Quick Shortcuts</h2>
             <p className="text-xs text-white/60 mb-5">Jump straight to common admin tasks</p>
@@ -192,7 +193,7 @@ export function DashboardPage() {
                 className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 transition-colors text-xs font-semibold"
               >
                 <span className="flex items-center gap-2.5">
-                  <Plus className="w-4 h-4 text-[#94C83D]" />
+                  <Plus className={`w-4 h-4 text-[${AppColors.freshLime}]`} />
                   Create New Product
                 </span>
                 <ArrowUpRight className="w-4 h-4 text-white/50" />
@@ -204,7 +205,7 @@ export function DashboardPage() {
                 className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 transition-colors text-xs font-semibold"
               >
                 <span className="flex items-center gap-2.5">
-                  <TicketPercent className="w-4 h-4 text-[#94C83D]" />
+                  <TicketPercent className={`w-4 h-4 text-[${AppColors.freshLime}]`} />
                   Manage Promo Codes
                 </span>
                 <ArrowUpRight className="w-4 h-4 text-white/50" />
@@ -216,7 +217,7 @@ export function DashboardPage() {
                 className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 transition-colors text-xs font-semibold"
               >
                 <span className="flex items-center gap-2.5">
-                  <Users className="w-4 h-4 text-[#94C83D]" />
+                  <Users className={`w-4 h-4 text-[${AppColors.freshLime}]`} />
                   Browse Customer Directory
                 </span>
                 <ArrowUpRight className="w-4 h-4 text-white/50" />
@@ -227,7 +228,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => navigate('/settings')}
-            className="mt-6 text-left text-xs text-[#94C83D] hover:underline"
+            className={`mt-6 text-left text-xs text-[${AppColors.freshLime}] hover:underline`}
           >
             Check API Connection &amp; Settings →
           </button>
@@ -242,7 +243,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigate('/orders')}
-              className="text-xs font-semibold text-[#5d8a14] hover:underline"
+              className={`text-xs font-semibold text-[${AppColors.limeText}] hover:underline`}
             >
               See all →
             </button>
@@ -250,7 +251,7 @@ export function DashboardPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#F4F5F2] text-xs font-semibold text-black/60">
+              <thead className={`bg-[${AppColors.surface}] text-xs font-semibold text-black/60`}>
                 <tr>
                   <th className="px-6 py-3">Order ID</th>
                   <th className="px-6 py-3">Customer</th>
@@ -264,9 +265,9 @@ export function DashboardPage() {
                   <tr
                     key={order.id}
                     onClick={() => navigate(`/orders/${order.id}`)}
-                    className="hover:bg-[#F4F5F2]/70 cursor-pointer transition-colors"
+                    className={`hover:bg-[${AppColors.surface}]/70 cursor-pointer transition-colors`}
                   >
-                    <td className="px-6 py-3.5 font-bold text-[#141414]">
+                    <td className={`px-6 py-3.5 font-bold text-[${AppColors.obsidian}]`}>
                       {order.id}
                     </td>
                     <td className="px-6 py-3.5">
@@ -293,7 +294,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => navigate('/products?filter=low_stock')}
-              className="text-xs font-semibold text-[#5d8a14] hover:underline"
+              className={`text-xs font-semibold text-[${AppColors.limeText}] hover:underline`}
             >
               Manage →
             </button>
@@ -309,7 +310,7 @@ export function DashboardPage() {
                     key={p.id}
                     type="button"
                     onClick={() => navigate(`/products/${p.id}`)}
-                    className="w-full px-6 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F4F5F2]/70 transition-colors"
+                    className={`w-full px-6 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[${AppColors.surface}]/70 transition-colors`}
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold truncate">{p.name}</p>

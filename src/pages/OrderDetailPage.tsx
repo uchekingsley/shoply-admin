@@ -5,6 +5,7 @@ import { ArrowLeft, Bell, MapPin, CreditCard, User, ExternalLink, Bike } from 'l
 import { adminApi, formatNaira } from '../lib/api';
 import type { OrderStatus } from '../types/admin';
 import { OrderStatusBadge, PaymentStatusBadge } from '../components/StatusBadge';
+import { AppColors } from '../lib/theme';
 
 const ORDER_STATUSES: OrderStatus[] = [
   'Processing',
@@ -113,7 +114,7 @@ export function OrderDetailPage() {
         <button
           type="button"
           onClick={() => navigate('/orders')}
-          className="px-4 py-2 rounded-xl bg-[#141414] text-white text-xs font-semibold"
+          className={`px-4 py-2 rounded-xl bg-[${AppColors.obsidian}] text-white text-xs font-semibold`}
         >
           Back to Orders
         </button>
@@ -150,7 +151,7 @@ export function OrderDetailPage() {
           <select
             value={currentStatus}
             onChange={(e) => setSelectedStatus(e.target.value as OrderStatus)}
-            className="px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-xs font-semibold outline-none focus:border-[#94C83D]"
+            className={`px-3.5 py-2.5 rounded-xl bg-white border border-black/15 text-xs font-semibold outline-none focus:border-[${AppColors.freshLime}]`}
           >
             {ORDER_STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -163,7 +164,7 @@ export function OrderDetailPage() {
             type="button"
             onClick={() => statusMutation.mutate(currentStatus)}
             disabled={statusMutation.isPending}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#94C83D] text-[#141414] hover:bg-[#7BB026] disabled:opacity-50 transition-colors"
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] hover:bg-[${AppColors.freshLimeHover}] disabled:opacity-50 transition-colors`}
           >
             <Bell className="w-4 h-4" />
             <span>
@@ -184,7 +185,7 @@ export function OrderDetailPage() {
         <div
           className={`p-3.5 rounded-xl border text-sm font-semibold ${
             feedback.ok
-              ? 'bg-[#94C83D]/20 border-[#94C83D] text-[#141414]'
+              ? 'bg-[${AppColors.freshLime}]/20 border-[${AppColors.freshLime}] text-[${AppColors.obsidian}]'
               : 'bg-rose-50 border-rose-200 text-rose-800'
           }`}
         >
@@ -272,17 +273,17 @@ export function OrderDetailPage() {
                 key={`${item.productId}-${idx}`}
                 type="button"
                 onClick={() => navigate(`/products/${item.productId}`)}
-                className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F4F5F2]/60 transition-colors"
+                className={`w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[${AppColors.surface}]/60 transition-colors`}
               >
                 <div className="flex items-center gap-4 min-w-0">
                   {item.image ? (
                     <img
                       src={item.image}
                       alt={item.productName}
-                      className="w-12 h-12 rounded-xl object-cover bg-[#F4F5F2] shrink-0"
+                      className={`w-12 h-12 rounded-xl object-cover bg-[${AppColors.surface}] shrink-0`}
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-xl bg-[#F4F5F2] shrink-0" />
+                    <div className={`w-12 h-12 rounded-xl bg-[${AppColors.surface}] shrink-0`} />
                   )}
                   <div className="min-w-0">
                     <p className="font-semibold text-sm truncate flex items-center gap-1.5">
@@ -299,7 +300,7 @@ export function OrderDetailPage() {
             ))}
           </div>
 
-          <div className="bg-[#F4F5F2] px-6 py-4 space-y-1.5 text-xs">
+          <div className={`bg-[${AppColors.surface}] px-6 py-4 space-y-1.5 text-xs`}>
             <div className="flex justify-between text-black/65">
               <span>Subtotal</span>
               <span>{formatNaira(order.subtotal)}</span>
@@ -326,7 +327,7 @@ export function OrderDetailPage() {
           <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold flex items-center gap-2">
-                <User className="w-4 h-4 text-[#5d8a14]" />
+                <User className={`w-4 h-4 text-[${AppColors.limeText}]`} />
                 <span>Customer &amp; Delivery</span>
               </h2>
               <button
@@ -334,14 +335,14 @@ export function OrderDetailPage() {
                 onClick={() =>
                   navigate(`/customers?q=${encodeURIComponent(order.deliveryAddress.fullName)}`)
                 }
-                className="text-xs font-semibold text-[#5d8a14] hover:underline"
+                className={`text-xs font-semibold text-[${AppColors.limeText}] hover:underline`}
               >
                 Profile →
               </button>
             </div>
 
             <div className="space-y-2 text-xs text-black/75">
-              <p className="text-sm font-bold text-[#141414]">
+              <p className={`text-sm font-bold text-[${AppColors.obsidian}]`}>
                 {order.deliveryAddress.fullName}
               </p>
               <p>{order.deliveryAddress.phoneNumber}</p>
@@ -365,7 +366,7 @@ export function OrderDetailPage() {
           <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[#5d8a14]" />
+                <CreditCard className={`w-4 h-4 text-[${AppColors.limeText}]`} />
                 <span>Payment</span>
               </h2>
               <PaymentStatusBadge status={order.paymentStatus} />
@@ -376,7 +377,7 @@ export function OrderDetailPage() {
               onClick={() =>
                 navigate(`/payments?q=${encodeURIComponent(order.paymentReference || order.id)}`)
               }
-              className="w-full text-left px-3 py-2 rounded-xl bg-[#F4F5F2] hover:bg-black/5 text-xs font-mono transition-colors flex items-center justify-between"
+              className={`w-full text-left px-3 py-2 rounded-xl bg-[${AppColors.surface}] hover:bg-black/5 text-xs font-mono transition-colors flex items-center justify-between`}
             >
               <span>Ref: {order.paymentReference || 'Pending'}</span>
               <ExternalLink className="w-3.5 h-3.5 text-black/40" />
@@ -385,13 +386,13 @@ export function OrderDetailPage() {
 
           <div className="bg-white rounded-2xl p-6 border border-black/5 shadow-sm space-y-3">
             <h2 className="text-base font-bold flex items-center gap-2">
-              <Bike className="w-4 h-4 text-[#5d8a14]" />
+              <Bike className={`w-4 h-4 text-[${AppColors.limeText}]`} />
               <span>Dispatch Rider</span>
             </h2>
             <select
               value={selectedRiderId}
               onChange={(e) => setSelectedRiderId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-black/15 text-xs font-semibold outline-none focus:border-[#94C83D]"
+              className={`w-full px-3 py-2 rounded-xl border border-black/15 text-xs font-semibold outline-none focus:border-[${AppColors.freshLime}]`}
             >
               <option value="">Select approved rider...</option>
               {approvedRiders.map((r) => {
@@ -416,18 +417,18 @@ export function OrderDetailPage() {
               value={riderFee}
               onChange={(e) => setRiderFee(e.target.value)}
               placeholder="Rider fee (₦)"
-              className="w-full px-3 py-2 rounded-xl border border-black/15 text-xs outline-none focus:border-[#94C83D]"
+              className={`w-full px-3 py-2 rounded-xl border border-black/15 text-xs outline-none focus:border-[${AppColors.freshLime}]`}
             />
             <button
               type="button"
               disabled={!selectedRiderId || assignMutation.isPending}
               onClick={() => assignMutation.mutate()}
-              className="w-full py-2.5 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-[#2a2a2a] disabled:opacity-50"
+              className={`w-full py-2.5 rounded-xl bg-[${AppColors.obsidian}] text-white text-xs font-semibold hover:bg-[${AppColors.obsidianHover}] disabled:opacity-50`}
             >
               {assignMutation.isPending ? 'Assigning...' : 'Assign Rider & Generate PIN'}
             </button>
             {assignedPin && (
-              <div className="p-3 rounded-xl bg-[#94C83D]/20 border border-[#94C83D] text-xs font-bold text-center">
+              <div className={`p-3 rounded-xl bg-[${AppColors.freshLime}]/20 border border-[${AppColors.freshLime}] text-xs font-bold text-center`}>
                 Customer Delivery PIN: <span className="font-mono text-sm">{assignedPin}</span>
               </div>
             )}

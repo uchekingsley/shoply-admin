@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, Trash2, UploadCloud } from 'lucide-react';
 import { adminApi } from '../lib/api';
+import { AppColors } from '../lib/theme';
 
 export function ProductEditorPage() {
   const { id } = useParams<{ id: string }>();
@@ -172,7 +173,7 @@ export function ProductEditorPage() {
             type="submit"
             form="product-form"
             disabled={saveMutation.isPending}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#94C83D] text-[#141414] hover:bg-[#7BB026] disabled:opacity-50 transition-colors"
+            className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] hover:bg-[${AppColors.freshLimeHover}] disabled:opacity-50 transition-colors`}
           >
             <Save className="w-4 h-4" />
             <span>{saveMutation.isPending ? 'Saving...' : 'Save Product'}</span>
@@ -181,7 +182,7 @@ export function ProductEditorPage() {
       </div>
 
       {message && (
-        <div className="p-3.5 rounded-xl bg-[#94C83D]/20 border border-[#94C83D] text-sm font-semibold">
+        <div className={`p-3.5 rounded-xl bg-[${AppColors.freshLime}]/20 border border-[${AppColors.freshLime}] text-sm font-semibold`}>
           {message}
         </div>
       )}
@@ -202,7 +203,7 @@ export function ProductEditorPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Oraimo PowerBox 27000mAh"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
@@ -214,7 +215,7 @@ export function ProductEditorPage() {
               required
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             >
               {(categoriesQuery.data || []).map((c) => (
                 <option key={c.id} value={c.id}>
@@ -235,7 +236,7 @@ export function ProductEditorPage() {
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               placeholder="38500"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
@@ -249,7 +250,7 @@ export function ProductEditorPage() {
               value={originalPrice}
               onChange={(e) => setOriginalPrice(e.target.value)}
               placeholder="46000"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
@@ -260,7 +261,7 @@ export function ProductEditorPage() {
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
               placeholder="Oraimo"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
@@ -273,7 +274,7 @@ export function ProductEditorPage() {
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="https://..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
         </div>
@@ -288,11 +289,11 @@ export function ProductEditorPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Key specs, warranty, and highlights..."
-            className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+            className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
           />
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-[#F4F5F2] border border-dashed border-black/20">
+        <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-[${AppColors.surface}] border border-dashed border-black/20`}>
           <div className="flex items-center gap-3">
             {imageUrl ? (
               <img
@@ -313,7 +314,7 @@ export function ProductEditorPage() {
             </div>
           </div>
 
-          <label className="cursor-pointer px-4 py-2 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-[#2a2a2a] transition-colors">
+          <label className={`cursor-pointer px-4 py-2 rounded-xl bg-[${AppColors.obsidian}] text-white text-xs font-semibold hover:bg-[${AppColors.obsidianHover}] transition-colors`}>
             <span>{uploading ? 'Uploading...' : 'Choose Image'}</span>
             <input
               type="file"
@@ -362,7 +363,7 @@ export function ProductEditorPage() {
                         stock: stockEdits[v.id] ?? v.stock,
                       })
                     }
-                    className="px-3.5 py-1.5 rounded-xl bg-[#141414] text-white text-xs font-semibold hover:bg-[#2a2a2a]"
+                    className={`px-3.5 py-1.5 rounded-xl bg-[${AppColors.obsidian}] text-white text-xs font-semibold hover:bg-[${AppColors.obsidianHover}]`}
                   >
                     Update Stock
                   </button>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Lock, Mail, Sparkles, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { isValidEmailOrNigerianPhone } from '../lib/validation';
+import { AppColors } from '../lib/theme';
 
 export function LoginPage() {
   const { login, enterDemoMode } = useAuth();
@@ -42,11 +43,11 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#141414] flex items-center justify-center p-4">
+    <div className={`min-h-screen bg-[${AppColors.obsidian}] flex items-center justify-center p-4`}>
       <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden">
-        <div className="bg-[#141414] px-8 pt-8 pb-6 text-white border-b border-white/10">
+        <div className={`bg-[${AppColors.obsidian}] px-8 pt-8 pb-6 text-white border-b border-white/10`}>
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-[#94C83D] text-[#141414] flex items-center justify-center font-extrabold text-xl">
+            <div className={`w-10 h-10 rounded-xl bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] flex items-center justify-center font-extrabold text-xl`}>
               S
             </div>
             <div>
@@ -78,7 +79,7 @@ export function LoginPage() {
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="admin@shoply.ng or 0803..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#94C83D]"
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
           </div>
@@ -95,7 +96,7 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[#94C83D]"
+                className={`w-full pl-10 pr-4 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
           </div>
@@ -103,7 +104,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-[#141414] text-white font-semibold text-sm hover:bg-[#2a2a2a] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+            className={`w-full py-3 rounded-xl bg-[${AppColors.obsidian}] text-white font-semibold text-sm hover:bg-[${AppColors.obsidianHover}] disabled:opacity-50 transition-colors flex items-center justify-center gap-2`}
           >
             <span>{loading ? 'Signing in...' : 'Sign In to Admin'}</span>
             <ArrowRight className="w-4 h-4" />
@@ -121,9 +122,9 @@ export function LoginPage() {
           <button
             type="button"
             onClick={handleDemo}
-            className="w-full py-2.5 rounded-xl bg-[#94C83D]/20 text-[#141414] border border-[#94C83D]/50 font-semibold text-sm hover:bg-[#94C83D]/30 transition-colors flex items-center justify-center gap-2"
+            className={`w-full py-2.5 rounded-xl bg-[${AppColors.freshLime}]/20 text-[${AppColors.obsidian}] border border-[${AppColors.freshLime}]/50 font-semibold text-sm hover:bg-[${AppColors.freshLime}]/30 transition-colors flex items-center justify-center gap-2`}
           >
-            <Sparkles className="w-4 h-4 text-[#7BB026]" />
+            <Sparkles className={`w-4 h-4 text-[${AppColors.freshLimeHover}]`} />
             <span>Launch Interactive Demo Mode</span>
           </button>
         </form>

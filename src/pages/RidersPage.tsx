@@ -14,6 +14,7 @@ import { FleetMap } from '../components/FleetMap';
 import { PayoutsAuditPanel } from '../components/PayoutsAuditPanel';
 import { adminApi, formatNaira } from '../lib/api';
 import type { RiderProfile, RiderVerificationStatus } from '../types/admin';
+import { AppColors } from '../lib/theme';
 
 const FILTER_TABS: Array<'all' | RiderVerificationStatus> = [
   'all',
@@ -144,7 +145,7 @@ export function RidersPage() {
               onClick={() => setSection(key)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                 section === key
-                  ? 'bg-[#141414] text-[#94C83D]'
+                  ? 'bg-[${AppColors.obsidian}] text-[${AppColors.freshLime}]'
                   : 'text-black/70 hover:bg-black/5'
               }`}
             >
@@ -168,8 +169,8 @@ export function RidersPage() {
                   onClick={() => setFilter(tab)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors ${
                     filter === tab
-                      ? 'bg-[#141414] text-white'
-                      : 'bg-[#F4F5F2] text-black/70 hover:bg-black/10'
+                      ? 'bg-[${AppColors.obsidian}] text-white'
+                      : 'bg-[${AppColors.surface}] text-black/70 hover:bg-black/10'
                   }`}
                 >
                   {tab}
@@ -191,7 +192,7 @@ export function RidersPage() {
           <div className="bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#F4F5F2] text-xs font-semibold text-black/60">
+                <thead className={`bg-[${AppColors.surface}] text-xs font-semibold text-black/60`}>
                   <tr>
                     <th className="px-6 py-3.5">Rider</th>
                     <th className="px-6 py-3.5">Vehicle &amp; Plate</th>
@@ -210,14 +211,14 @@ export function RidersPage() {
                     </tr>
                   ) : (
                     riders.map((rider) => (
-                      <tr key={rider.id} className="hover:bg-[#F4F5F2]/50">
+                      <tr key={rider.id} className={`hover:bg-[${AppColors.surface}]/50`}>
                         <td className="px-6 py-4">
                           <p className="font-bold">{rider.fullName || 'Shoply Rider'}</p>
                           <p className="text-xs text-black/55">{rider.email || rider.phoneNumber}</p>
                         </td>
                         <td className="px-6 py-4 text-xs">
                           <span className="inline-flex items-center gap-1.5 font-semibold capitalize">
-                            <Bike className="w-3.5 h-3.5 text-[#5d8a14]" />
+                            <Bike className={`w-3.5 h-3.5 text-[${AppColors.limeText}]`} />
                             {rider.vehicleType}
                           </span>
                           <p className="text-black/50 font-mono">{rider.plateNumber || 'No plate'}</p>
@@ -261,7 +262,7 @@ export function RidersPage() {
                                 setRejectionReason(rider.rejectionReason || '');
                                 setInspectRider(rider);
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#F4F5F2] text-black/80 hover:bg-black/10"
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[${AppColors.surface}] text-black/80 hover:bg-black/10`}
                             >
                               <FileText className="w-3.5 h-3.5" />
                               <span>KYC</span>
@@ -272,7 +273,7 @@ export function RidersPage() {
                                 onClick={() =>
                                   verifyMutation.mutate({ userId: rider.userId, status: 'approved' })
                                 }
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#94C83D] text-[#141414] hover:bg-[#7BB026]"
+                                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] hover:bg-[${AppColors.freshLimeHover}]`}
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>Approve</span>
@@ -324,7 +325,7 @@ export function RidersPage() {
                           {del.status.replace(/_/g, ' ')}
                         </span>
                         {isReturning && del.returnPin && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#141414] text-[#94C83D]">
+                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[${AppColors.obsidian}] text-[${AppColors.freshLime}]`}>
                             Hub Return PIN: {del.returnPin}
                           </span>
                         )}
@@ -383,7 +384,7 @@ export function RidersPage() {
                             riderId: reassignTargets[del.id],
                           })
                         }
-                        className="px-4 py-2 rounded-xl bg-[#141414] text-[#94C83D] text-xs font-bold disabled:opacity-40"
+                        className={`px-4 py-2 rounded-xl bg-[${AppColors.obsidian}] text-[${AppColors.freshLime}] text-xs font-bold disabled:opacity-40`}
                       >
                         {reassignMutation.isPending ? 'Assigning...' : isReturned ? 'Redeliver Order' : 'Reassign Order'}
                       </button>
@@ -432,14 +433,14 @@ export function RidersPage() {
                   ['Live Selfie', docsQuery.data?.selfieUrl, inspectRider.selfiePath],
                 ] as const
               ).map(([label, signedUrl, rawPath]) => (
-                <div key={label} className="p-3 rounded-xl bg-[#F4F5F2] space-y-1">
+                <div key={label} className={`p-3 rounded-xl bg-[${AppColors.surface}] space-y-1`}>
                   <p className="font-bold text-black/70">{label}</p>
                   {signedUrl ? (
                     <a
                       href={signedUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#5d8a14] font-bold underline"
+                      className={`text-[${AppColors.limeText}] font-bold underline`}
                     >
                       Open Document ↗
                     </a>
@@ -459,7 +460,7 @@ export function RidersPage() {
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 placeholder="e.g. Blurry ID photo or expired license"
-                className="w-full px-3 py-2 rounded-xl border border-black/15 text-xs outline-none focus:border-[#94C83D]"
+                className={`w-full px-3 py-2 rounded-xl border border-black/15 text-xs outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
 
@@ -497,7 +498,7 @@ export function RidersPage() {
                 onClick={() =>
                   verifyMutation.mutate({ userId: inspectRider.userId, status: 'approved' })
                 }
-                className="inline-flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-bold bg-[#94C83D] text-[#141414]"
+                className={`inline-flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-bold bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}]`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Approve</span>

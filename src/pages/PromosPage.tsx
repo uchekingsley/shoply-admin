@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Power } from 'lucide-react';
 import { adminApi, formatNaira } from '../lib/api';
 import type { PromoCode } from '../types/admin';
+import { AppColors } from '../lib/theme';
 
 export function PromosPage() {
   const queryClient = useQueryClient();
@@ -79,7 +80,7 @@ export function PromosPage() {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="SHOPLY15"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm font-mono uppercase outline-none focus:border-[#94C83D]"
+              className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm font-mono uppercase outline-none focus:border-[${AppColors.freshLime}]`}
             />
           </div>
 
@@ -91,7 +92,7 @@ export function PromosPage() {
               <select
                 value={discountType}
                 onChange={(e) => setDiscountType(e.target.value as 'percent' | 'fixed')}
-                className="w-full px-3 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+                className={`w-full px-3 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
               >
                 <option value="percent">Percent (%)</option>
                 <option value="fixed">Fixed (₦)</option>
@@ -108,7 +109,7 @@ export function PromosPage() {
                 value={discountValue}
                 onChange={(e) => setDiscountValue(e.target.value)}
                 placeholder={discountType === 'percent' ? '15' : '5000'}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+                className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
           </div>
@@ -123,7 +124,7 @@ export function PromosPage() {
                 min={0}
                 value={minSubtotal}
                 onChange={(e) => setMinSubtotal(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+                className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
             <div>
@@ -136,7 +137,7 @@ export function PromosPage() {
                 value={maxUses}
                 onChange={(e) => setMaxUses(e.target.value)}
                 placeholder="Unlimited"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[#94C83D]"
+                className={`w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm outline-none focus:border-[${AppColors.freshLime}]`}
               />
             </div>
           </div>
@@ -144,7 +145,7 @@ export function PromosPage() {
           <button
             type="submit"
             disabled={saveMutation.isPending}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#94C83D] text-[#141414] font-semibold text-xs hover:bg-[#7BB026] disabled:opacity-50"
+            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[${AppColors.freshLime}] text-[${AppColors.obsidian}] font-semibold text-xs hover:bg-[${AppColors.freshLimeHover}] disabled:opacity-50`}
           >
             <Plus className="w-4 h-4" />
             <span>{saveMutation.isPending ? 'Saving...' : 'Save Promo Code'}</span>
@@ -154,7 +155,7 @@ export function PromosPage() {
         <div className="lg:col-span-2 bg-white rounded-2xl border border-black/5 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[#F4F5F2] text-xs font-semibold text-black/60">
+              <thead className={`bg-[${AppColors.surface}] text-xs font-semibold text-black/60`}>
                 <tr>
                   <th className="px-6 py-3.5">Code</th>
                   <th className="px-6 py-3.5">Discount</th>
@@ -165,7 +166,7 @@ export function PromosPage() {
               </thead>
               <tbody className="divide-y divide-black/5">
                 {(promosQuery.data || []).map((promo) => (
-                  <tr key={promo.code} className="hover:bg-[#F4F5F2]/50">
+                  <tr key={promo.code} className={`hover:bg-[${AppColors.surface}]/50`}>
                     <td className="px-6 py-4 font-mono font-bold">{promo.code}</td>
                     <td className="px-6 py-4 font-semibold">
                       {promo.discountType === 'percent'
